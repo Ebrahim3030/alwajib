@@ -15,16 +15,15 @@ interface SearchPageProps {
 }
 
 const SearchPage = async ({ searchParams }: SearchPageProps) => {
-  const { userId } = await auth()
-
+const userId = "user_3A830xm533ptPwAaIqy3rpeCm9o";
   if (!userId) {
     return redirect('/')
   }
 
   const categories = await db.category.findMany({
-    orderBy: {
-      name: 'asc',
-    },
+    // orderBy: {
+    //   name: 'asc',
+    // },
   })
 
   const courses = await getCourses({

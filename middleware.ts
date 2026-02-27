@@ -1,17 +1,37 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-const publicRoutes = ['/api/webhook']
-const isPublicRoute = createRouteMatcher(publicRoutes)
+// 1. تحديد المسارات العامة التي لا تتطلب تسجيل دخول
+const isPublicRoute = createRouteMatcher([
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/api/uploadthing",
+  "/api/webhook", // أضف هذا إذا كنت ستستخدم الـ Webhooks لاحقاً
+]);
 
-const protectedRoutes = ['/', '/(api|trpc)']
-const isProtectedRoute = createRouteMatcher(protectedRoutes)
+// export default clerkMiddleware(async (auth, request) => {
+//   // 2. إذا كان المسار غير عام، اطلب الحماية
+//   if (!isPublicRoute(request)) {
+//     await auth.protect();
+//   }
+// });
 
-export default clerkMiddleware(async (auth, req) => {
-  if (!isPublicRoute(req) && isProtectedRoute(req)) {
-    await auth.protect()
-  }
-})
+// export const config = {
+//   matcher: [
+//     // 3. هذا الـ Matcher يضمن استثناء ملفات الـ Static وصور الموقع من الفحص لزيادة السرعة
+//     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+//     '/(api|trpc)(.*)',
+//   ],
+// };
+
+
+export default clerkMiddleware(async (auth, request) => {
+  // اترك هذا القسم فارغاً أو احذف auth.protect()
+  // بهذه الطريقة لن يتم حماية أي مسار حالياً
+});
 
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)'],
-}
+  matcher: [
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    '/(api|trpc)(.*)',
+  ],
+};
