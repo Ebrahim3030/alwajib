@@ -14,8 +14,8 @@ export default async function CourseSidebar({ course, progressCount }: CourseSid
   const { userId } = await auth()
 
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const purchase = await db.purchase.findUnique({
     where: {

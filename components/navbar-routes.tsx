@@ -8,6 +8,8 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { SearchInput } from './search-input'
 import { isTeacher } from '@/lib/teacher'
+import { GradeOne } from './gradeOne'
+import router from 'next/router'
 
 export const NavbarRoutes = () => {
   const { userId } = useAuth()
@@ -17,10 +19,28 @@ export const NavbarRoutes = () => {
   const isTeacherPage = pathname?.startsWith('/teacher')
   const isCoursePage = pathname?.includes('/courses')
   const isSearchPage = pathname?.includes('/search')
+  const isGradeOne = pathname?.includes('/grade')
+  const isGradeTwo = pathname?.includes('/grade-two')
 
+  const onClick = () => {
+    router.push(`/grade-one`)
+  }
   return (
     <>
+    <div onClick={onClick}>
+       Grade 1
+    </div>
       {isSearchPage && (
+        <div className="hidden md:block">
+          <SearchInput />
+        </div>
+      )}
+      {isGradeOne && (
+        <div className="hidden md:block">
+          <GradeOne />
+        </div>
+      )}
+      {isGradeTwo && (
         <div className="hidden md:block">
           <SearchInput />
         </div>

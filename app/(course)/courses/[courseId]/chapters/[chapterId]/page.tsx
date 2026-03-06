@@ -23,8 +23,8 @@ export default async function ChapterDetails({ params }: ChapterDetailsProps) {
   const resolvedParams = await params
   const { userId } = await auth()
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const { chapter, course, muxData, attachments, nextChapter, userProgress, purchase } = await getChapter({
     userId,

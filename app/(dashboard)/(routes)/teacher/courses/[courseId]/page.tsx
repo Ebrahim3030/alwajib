@@ -25,8 +25,8 @@ const CourseIdPage = async ({ params }: CourseIdPageProps) => {
   const { userId } = await auth()
 
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const course = await db.course.findUnique({
     where: { id: resolvedParams.courseId, createdById: userId },

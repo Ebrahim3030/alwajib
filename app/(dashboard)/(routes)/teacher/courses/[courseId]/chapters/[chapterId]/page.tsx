@@ -25,8 +25,8 @@ const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
   const { userId } = await auth()
 
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const chapter = await db.chapter.findUnique({
     where: {

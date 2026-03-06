@@ -13,8 +13,8 @@ type CourseLayoutProps = {
 export default async function CourseLayout({ children, params }: CourseLayoutProps) {
   const { userId } = await auth()
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
   const resolvedParams = await params
 
   const course = await db.course.findUnique({

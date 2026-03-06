@@ -17,8 +17,8 @@ interface SearchPageProps {
 const SearchPage = async ({ searchParams }: SearchPageProps) => {
 const userId = "user_3A830xm533ptPwAaIqy3rpeCm9o";
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const categories = await db.category.findMany({
     // orderBy: {
@@ -30,6 +30,7 @@ const userId = "user_3A830xm533ptPwAaIqy3rpeCm9o";
     userId,
     ...(await searchParams),
   })
+  console.log("DEBUG: Courses count:", courses.length);
 
   return (
     <>

@@ -8,8 +8,8 @@ export default async function Analytics() {
   const { userId } = await auth()
 
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const { data, totalRevenue, totalSales } = await getAnalytics(userId)
 

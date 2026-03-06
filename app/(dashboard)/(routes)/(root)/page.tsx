@@ -9,8 +9,8 @@ export default async function Dashboard() {
   const { userId } = await auth()
 
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const { completedCourses, coursesInProgress } = await getDashboardCourses(userId)
 

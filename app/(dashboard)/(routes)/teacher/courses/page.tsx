@@ -8,8 +8,8 @@ export default async function Courses() {
   const { userId } = await auth()
 
   if (!userId) {
-    return redirect('/')
-  }
+   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
+}
 
   const courses = await db.course.findMany({ where: { createdById: userId }, orderBy: { createdAt: 'desc' } })
 
