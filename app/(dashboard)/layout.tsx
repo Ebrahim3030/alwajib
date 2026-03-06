@@ -11,7 +11,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <Sidebar />
       </div>
       <main className="h-full pt-[80px] md:pl-56">{children}
-        ashgfaksf
+       
       </main>
     </div>
   )
