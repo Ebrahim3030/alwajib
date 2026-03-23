@@ -31,6 +31,9 @@ export async function getCourses({
         createdAt: 'desc',
       },
     })
+    // const courses = await db.course.findMany({ ... });
+
+    console.log("Check first course PDF:", courses[1]?.pdfUrl); // 👈 أضف هذا السطر للتأكد
 
     const coursesWithProgress: CourseWithProgressAndCategory[] = await Promise.all(
       courses.map(async (course) => {

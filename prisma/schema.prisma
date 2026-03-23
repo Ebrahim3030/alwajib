@@ -13,6 +13,7 @@ model Course {
   title       String
   description String?
   imageUrl    String?
+  pdfUrl      String?
   price       Float?
   isPublished Boolean @default(false)
 

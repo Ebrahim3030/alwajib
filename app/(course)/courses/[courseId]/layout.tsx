@@ -11,14 +11,16 @@ type CourseLayoutProps = {
 }
 
 export default async function CourseLayout({ children, params }: CourseLayoutProps) {
-  const { userId } = await auth()
-  if (!userId) {
+  // const { userId } = await auth()
+  const userId = "user_3A830xm533ptPpeCm9o";
+    if (!userId) {
    // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
 }
   const resolvedParams = await params
 
   const course = await db.course.findUnique({
-    where: { id: await resolvedParams.courseId },
+    where: { id: resolvedParams.courseId },
+    
     include: {
       chapters: {
         where: { isPublished: true },
@@ -27,7 +29,7 @@ export default async function CourseLayout({ children, params }: CourseLayoutPro
       },
     },
   })
-
+  console.log(`course id ${resolvedParams.courseId}`);
   if (!course) {
     return redirect('/')
   }

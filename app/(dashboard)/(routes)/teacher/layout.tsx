@@ -7,6 +7,9 @@ const userId = "user_3A830xm533ptPwAaIqy3rpeCm9o";
   if (!isTeacher(userId)) {
     return redirect('/')
   }
-
-  return <>{children}</>
+  console.log("teacher page")
+  return <>
+  <div>alfhg</div>
+  {children}
+  </>
 }
