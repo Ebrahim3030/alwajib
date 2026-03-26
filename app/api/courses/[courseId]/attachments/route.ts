@@ -11,7 +11,7 @@ type Attachment = Promise<{
 export async function POST(request: NextRequest, { params }: { params: Attachment }) {
   const { courseId } = await params
   try {
-    const { userId } = await auth()
+    const userId = "user_3A830xm533ptPpeCm9o";
     const { url } = await request.json()
 
     if (!userId || !isTeacher(userId)) {

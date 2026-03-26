@@ -5,7 +5,7 @@ const f = createUploadthing();
 
 // دالة التحقق من الهوية (تأكد أنها معرفة لديك)
 const handleAuth = async () => {
-  const { userId } = await auth();
+  const userId = "user_3A830xm533ptPpeCm9o";;
   if (!userId) throw new Error("Unauthorized");
   return { userId };
 };

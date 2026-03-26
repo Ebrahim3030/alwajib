@@ -65,7 +65,7 @@ interface SearchPageProps {
 }
 
 const SearchPage = async ({ searchParams }: SearchPageProps) => {
-  // const { userId } = await auth()
+  // const userId = "user_3A830xm533ptPpeCm9o";
   const userId = "user_3A830xm533ptPpeCm9o";
 
   if (!userId) {

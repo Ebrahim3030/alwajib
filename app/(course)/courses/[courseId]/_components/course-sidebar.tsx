@@ -11,7 +11,7 @@ type CourseSidebarProps = {
 }
 
 export default async function CourseSidebar({ course, progressCount }: CourseSidebarProps) {
-  // const { userId } = await auth()
+  // const userId = "user_3A830xm533ptPpeCm9o";
   const userId = "user_3A830xm533ptPpeCm9o";
 
   if (!userId) {

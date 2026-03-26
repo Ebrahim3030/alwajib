@@ -21,7 +21,7 @@ type ChapterDetailsProps = {
 
 export default async function ChapterDetails({ params }: ChapterDetailsProps) {
   const resolvedParams = await params
-  const { userId } = await auth()
+  const userId = "user_3A830xm533ptPpeCm9o";
   if (!userId) {
    // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
 }

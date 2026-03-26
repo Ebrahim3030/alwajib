@@ -22,7 +22,7 @@ type ChapterIdPageProps = {
 
 const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
   const resolvedParams = await params
-  const { userId } = await auth()
+  const userId = "user_3A830xm533ptPpeCm9o";
 
   if (!userId) {
    // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع

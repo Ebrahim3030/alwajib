@@ -11,7 +11,7 @@ type CourseLayoutProps = {
 }
 
 export default async function CourseLayout({ children, params }: CourseLayoutProps) {
-  // const { userId } = await auth()
+  // const userId = "user_3A830xm533ptPpeCm9o";
   const userId = "user_3A830xm533ptPpeCm9o";
     if (!userId) {
    // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع

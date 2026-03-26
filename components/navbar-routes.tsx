@@ -39,21 +39,47 @@ export const NavbarRoutes = () => {
 
   return (
     <>
-    {grades.map((grade) => (
-        <div
-          key={grade.path}
-          onClick={() => handleNavigation(grade.path)}
-          className={`
-           cursor-pointer p-2
-            ${pathname === grade.path ? 'bg-slate-200 font-bold' : ''} 
-          `}
-        >
-          {grade.label}
-        </div>
-      ))}
+      <div className="flex flex-row gap-y-1 px-3 py-4">
+      {grades.map((grade) => {
+        const isActive = pathname === grade.path;
+        
+        return (
+          <button
+            key={grade.path}
+            onClick={() => handleNavigation(grade.path)}
+            className={`
+              group flex items-center gap-x-3 rounded-lg px-8 py-3 text-sm font-medium transition-all
+              duration-200 ease-in-out outline-none
+              ${isActive 
+                ? 'bg-sky-100 text-sky-700 shadow-sm' 
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-600'
+              }
+            `}
+          >
+            {/* شريط جانبي صغير يظهر فقط عند الاختيار */}
+            {/* <div className={`
+              absolute left-0 h-6 w-1 rounded-r-full bg-sky-700 transition-opacity
+              ${isActive ? 'opacity-100' : 'opacity-0'}
+            `} /> */}
+
+            {/* يمكنك إضافة أيقونة هنا إذا أردت مستقبلاً */}
+            <span className="truncate">
+              {grade.label}
+            </span>
+            
+            {/* سهم صغير يظهر عند التمرير (Hover) */}
+            {!isActive && (
+              <span className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 text-xs">
+                →
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
 
 
-      {isSearchPage && (
+      {/* {isSearchPage && (
         <div className="hidden md:block">
           <SearchInput />
         </div>
@@ -75,7 +101,7 @@ export const NavbarRoutes = () => {
           </Link>
         ) : null}
         <UserButton />
-      </div>
+      </div> */}
     </>
   )
 }

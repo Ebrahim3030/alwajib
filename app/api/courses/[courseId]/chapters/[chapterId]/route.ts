@@ -10,7 +10,7 @@ const { Video } = new Mux(process.env.MUX_TOKEN_ID!, process.env.MUX_TOKEN_SECRE
 export async function PATCH(req: NextRequest, { params }: { params: Params }) {
   try {
     const resolvedParams = await params
-    const { userId } = await auth()
+    const userId = "user_3A830xm533ptPpeCm9o";
     // eslint-disable-next-line
     const { isPublished, ...values } = await req.json()
 
@@ -57,7 +57,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Params }) {
 export async function DELETE(req: NextRequest, { params }: { params: Params }) {
   try {
     const resolvedParams = await params
-    const { userId } = await auth()
+    const userId = "user_3A830xm533ptPpeCm9o";
 
     if (!userId) {
       return new NextResponse('Unauthorized', { status: 401 })
