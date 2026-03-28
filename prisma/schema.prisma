@@ -11,6 +11,8 @@ model Course {
   id          String  @id @default(cuid())
   createdById String
   title       String
+  grade       Int?     // مثال: 1 للصف الأول، 7 للأول الإعدادي
+  term        Int?     // 1 للترم الأول، 2 للترم الثاني
   description String?
   imageUrl    String?
   pdfUrl      String?

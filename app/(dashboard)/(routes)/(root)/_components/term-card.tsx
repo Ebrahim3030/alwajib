@@ -6,14 +6,14 @@ import { motion } from "framer-motion";
 import { ArrowRight, BookOpenText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface GradeCardProps {
+interface TermCardProps {
   title: string;
   color: "emerald" | "sky";
   href: string; // غيرنا onClick إلى href
   icon?: React.ReactNode;
 }
 
-export const GradeCard = ({ title, color, href, icon }: GradeCardProps) => {
+export const TermCard = ({ title, color, href, icon }: TermCardProps) => {
   const bgColors = color === 'emerald' 
     ? "bg-emerald-500 hover:bg-emerald-600 shadow-emerald-200"
     : "bg-sky-500 hover:bg-sky-600 shadow-sky-200";

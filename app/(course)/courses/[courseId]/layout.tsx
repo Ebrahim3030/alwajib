@@ -38,15 +38,15 @@ export default async function CourseLayout({ children, params }: CourseLayoutPro
 
   return (
     <div className="h-full">
-      <div className="fixed inset-y-0 z-50 h-20 w-full md:pl-80">
+      {/* <div className="fixed inset-y-0 z-50 h-20 w-full md:pl-80">
         <CourseNavbar course={course} progressCount={progressCount} />
       </div>
 
       <div className="fixed inset-y-0 z-50 hidden h-full w-80 flex-col md:flex">
         <CourseSidebar course={course} progressCount={progressCount} />
-      </div>
+      </div> */}
 
-      <main className="h-full pt-20 md:pl-80">{children}</main>
+      <main className="h-full">{children}</main>
     </div>
   )
 }
