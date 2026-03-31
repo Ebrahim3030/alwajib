@@ -1,5 +1,5 @@
 import { GradeCard } from "@/components/grade-card";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -23,17 +23,24 @@ const TermPage = async ({ params }: TermPageProps) => {
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto text-right" dir="rtl">
       {/* الهيدر */}
-      <div className="flex items-center justify-between border-b pb-5">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">{termTitle} 📚</h1>
-          <p className="text-slate-500 mt-2">اختر صفك الدراسي للوصول للمواد والكتب</p>
-        </div>
-        <Link href="/" className="flex items-center gap-x-2 text-emerald-600 hover:text-emerald-700 font-medium transition">
-          <span>العودة للرئيسية</span>
-          <ArrowRight className="w-5 h-5 rotate-180" />
-        </Link>
-      </div>
 
+      <div className="relative bg-slate-900 rounded-[2.5rem] p-10 overflow-hidden text-white mb-10">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl -mr-20 -mt-20"></div>
+        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-x-2 text-emerald-400 mb-4">
+              <BookOpen className="w-5 h-5" />
+              <span className="text-sm font-bold tracking-widest uppercase">مكتبة الواجب</span>
+            </div>
+            <h1 className="text-4xl font-black">{termTitle}</h1>
+            <p className="text-slate-400 mt-3 font-medium">كل ما تحتاجه من كتب وشروحات ومذكرات في مكان واحد</p>
+          </div>
+          <Link href="/" className="px-6 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-2xl border border-white/10 transition flex items-center gap-x-2 text-sm font-bold">
+            العودة للرئيسية
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
       <div className="space-y-10">
         {/* المرحلة الابتدائية */}
         <section>

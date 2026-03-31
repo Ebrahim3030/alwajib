@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
-import { GraduationCap, School, BookOpen } from "lucide-react";
+import { GraduationCap, School, BookOpen, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 interface GradeCardProps {
   level: string;
@@ -18,25 +21,32 @@ export const GradeCard = ({ level, title, href, iconType, color }: GradeCardProp
   };
 
   const colors = {
-    blue: "bg-blue-50 text-blue-600 border-blue-100 hover:bg-blue-100",
-    orange: "bg-orange-50 text-orange-600 border-orange-100 hover:bg-orange-100",
-    purple: "bg-purple-50 text-purple-600 border-purple-100 hover:bg-purple-100",
+    blue: "hover:border-blue-500 bg-blue-50/50 text-blue-700 shadow-blue-100",
+    orange: "hover:border-orange-500 bg-orange-50/50 text-orange-700 shadow-orange-100",
+    purple: "hover:border-purple-500 bg-purple-50/50 text-purple-700 shadow-purple-100",
   };
 
   return (
     <Link href={href}>
-      <div className={cn(
-        "group flex flex-col items-center p-6 rounded-2xl border-2 transition-all duration-300 text-center space-y-4 shadow-sm",
-        colors[color]
-      )}>
-        <div className="p-4 rounded-full bg-white shadow-sm group-hover:scale-110 transition-transform">
+      <motion.div 
+        whileHover={{ y: -5 }}
+        className={cn(
+          "group relative flex flex-col items-center p-8 rounded-[2rem] border-2 border-transparent transition-all duration-300 text-center space-y-4 shadow-sm",
+          colors[color]
+        )}
+      >
+        <div className="p-5 rounded-2xl bg-white shadow-md group-hover:shadow-xl transition-all duration-300 group-hover:scale-110">
           {icons[iconType]}
         </div>
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider opacity-70">{level}</span>
-          <h3 className="text-xl font-bold mt-1">{title}</h3>
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60">{level}</span>
+          <h3 className="text-xl font-extrabold mt-1 group-hover:text-slate-900 transition-colors">{title}</h3>
         </div>
-      </div>
+        <div className="flex items-center gap-x-1 text-sm font-bold opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+          <span>عرض المواد</span>
+          <ChevronLeft className="w-4 h-4" />
+        </div>
+      </motion.div>
     </Link>
   );
 };
