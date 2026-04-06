@@ -15,7 +15,6 @@ export default function CoursesList({ items }: CoursesListProps) {
             id={course.id}
             title={course.title}
             imageUrl={course.imageUrl!}
-            pdfUrl={course.pdfUrl!}
             price={course.price!}
             progress={course.progress}
             chaptersLength={course.chapters.length}

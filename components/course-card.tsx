@@ -1,34 +1,32 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { BookOpen, FileText, LayoutDashboard } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
 import { formatPrice } from '@/lib/format'
-import { IconBadge } from './icon-badge'
 
 type CourseCardProps = {
   id: string;
   title: string;
   imageUrl: string;
-  pdfUrl: string;
   chaptersLength: number;
   price: number;
   progress: number | null;
   category: string;
 }
 
-export default function CourseCard({ id, title, imageUrl, pdfUrl, chaptersLength, price, progress, category }: CourseCardProps) {
-  const targetHref = pdfUrl ? `/courses/${id}/view` : `/courses/${id}`;
+export default function CourseCard({ id, title, imageUrl, chaptersLength, price, progress, category }: CourseCardProps) {
+  // ✅ التوجيه دائماً سيكون لصفحة المادة الرئيسية
+  const targetHref = `/courses/${id}`;
 
   return (
-    <Link href={targetHref} target='_blank'>
-      <div className="group h-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 transition hover:shadow-xl hover:border-emerald-200">
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl">
-          <Image fill className="object-cover transition duration-500 group-hover:scale-110" alt={title} src={imageUrl || "/vercel.svg"} />
-          {pdfUrl && (
-            <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm text-red-600 px-2 py-1 rounded-lg shadow-sm flex items-center gap-x-1 text-[10px] font-bold">
-              <FileText className="h-3 w-3" />
-              PDF
-            </div>
-          )}
+    <Link href={targetHref}>
+      <div className="group h-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 transition-all duration-300 hover:shadow-xl hover:border-emerald-200">
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-slate-50">
+          <Image 
+            fill 
+            className="object-cover transition duration-500 group-hover:scale-110" 
+            alt={title} 
+            src={imageUrl || "/vercel.svg"} 
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
 
@@ -45,11 +43,11 @@ export default function CourseCard({ id, title, imageUrl, pdfUrl, chaptersLength
                <div className="p-1.5 bg-slate-100 rounded-md">
                  <BookOpen className="h-3.5 w-3.5" />
                </div>
-               <span className="text-xs font-medium">{chaptersLength} درس</span>
+               <span className="text-xs font-medium">{chaptersLength} محتوى</span>
              </div>
 
              <p className="text-md font-black text-slate-900">
-                {price === 0 ? <span className="text-emerald-600">مجاني</span> : formatPrice(price)}
+                {price === 0 ? <span className="text-emerald-600 px-2 py-1 bg-emerald-50 rounded-md">مجاني</span> : formatPrice(price)}
              </p>
           </div>
         </div>

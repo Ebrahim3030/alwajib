@@ -11,11 +11,10 @@ model Course {
   id          String  @id @default(cuid())
   createdById String
   title       String
-  grade       Int?     // مثال: 1 للصف الأول، 7 للأول الإعدادي
-  term        Int?     // 1 للترم الأول، 2 للترم الثاني
+  grade       Int?     
+  term        Int?     
   description String?
   imageUrl    String?
-  pdfUrl      String?
   price       Float?
   isPublished Boolean @default(false)
 
@@ -56,13 +55,14 @@ model Chapter {
   title       String
   description String?
   videoUrl    String?
+  pdfUrl      String? // ✅ تم إضافة pdfUrl هنا ليكون خاصاً بالدرس
   position    Int
   isPublished Boolean @default(false)
   isFree      Boolean @default(false)
 
-  course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId     String
-  muxData      MuxData?
+  course      Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId    String
+  muxData     MuxData?
   userProgress UserProgress[]
 
   createdAt DateTime @default(now())

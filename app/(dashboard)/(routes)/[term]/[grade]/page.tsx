@@ -89,7 +89,7 @@ const GradeSubjectsPage = async ({ params }: GradePageProps) => {
               id={subject.id}
               title={subject.title}
               imageUrl={subject.imageUrl!}
-              pdfUrl={subject.pdfUrl!}
+              // pdfUrl={subject.pdfUrl!}
               // الآن لن يظهر خطأ هنا لأن TypeScript يعرف بوجود chapters
               chaptersLength={subject.chapters.length}
               price={subject.price!}
