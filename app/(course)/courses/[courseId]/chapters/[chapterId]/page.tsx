@@ -31,8 +31,24 @@ export default async function SubjectPage({
   if (!course) {
     return redirect("/");
   }
-
-  return (
+  {course.chapters.map((chapter) => (
+            //  <ChapterCard 
+            //  key={chapter.id}
+            //  id={chapter.id}
+            //  courseId={course.id}
+            //  title={chapter.title}
+            //  description={chapter.description}
+            //  isFree={chapter.isFree}
+            //  // 👇 التعديل هنا: نمرر الرابط بدلاً من القيمة المنطقية
+            //  pdfUrl={chapter.pdfUrl} 
+            //  videoUrl={chapter.videsoUrl}
+            //  />
+            console.log(chapter)
+            ))}
+            
+            
+            
+    return (
     <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-10" dir="rtl">
       
       {/* 1. ترويسة المادة (Hero Section) مبسطة وأنيقة */}
@@ -67,17 +83,18 @@ export default async function SubjectPage({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {course.chapters.map((chapter) => (
-              <ChapterCard 
-                key={chapter.id}
-                id={chapter.id}
-                courseId={course.id}
-                title={chapter.title}
-                description={chapter.description}
-                isFree={chapter.isFree}
-                hasPdf={!!chapter.pdfUrl}
-                hasVideo={!!chapter.videoUrl}
-              />
+           {course.chapters.map((chapter) => (
+             <ChapterCard 
+             key={chapter.id}
+             id={chapter.id}
+             courseId={course.id}
+             title={chapter.title}
+             description={chapter.description}
+             isFree={chapter.isFree}
+             // 👇 التعديل هنا: نمرر الرابط بدلاً من القيمة المنطقية
+             pdfUrl={chapter.pdfUrl} 
+             videoUrl={chapter.videoUrl}
+             />
             ))}
           </div>
         )}

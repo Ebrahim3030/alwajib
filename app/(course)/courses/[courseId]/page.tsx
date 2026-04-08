@@ -39,6 +39,7 @@
 
 // app/(course)/courses/[courseId]/page.tsx
 // app/(course)/courses/[courseId]/page.tsx
+// app/(course)/courses/[courseId]/page.tsx
 import { redirect } from "next/navigation";
 import { BookOpen, AlertCircle } from "lucide-react";
 import { db } from "@/lib/db";
@@ -47,18 +48,22 @@ import { ChapterCard } from "@/components/chapter-card";
 export default async function SubjectPage({
   params
 }: {
-  params: { courseId: string }
+  params: Promise<{ courseId: string }> // 👈 1. تعديل النوع ليصبح Promise
 }) {
-  const userId = "user_3A830xm533ptPpeCm9o"; // قم بتعديلها لـ auth() لاحقاً
+  const userId = "user_3A830xm533ptPpeCm9o";
   
   if (!userId) {
     return redirect("/");
   }
 
+  // 👈 2. السطران السحريان لحل المشكلة: فك الـ params أولاً
+  const resolvedParams = await params;
+  const courseId = resolvedParams.courseId;
+
   // جلب بيانات المادة مع فصولها
   const course = await db.course.findUnique({
     where: {
-      id: params.courseId,
+      id: courseId, // 👈 3. استخدام courseId النظيف هنا (بدون params.)
     },
     include: {
       chapters: {
@@ -67,6 +72,8 @@ export default async function SubjectPage({
       },
     },
   });
+
+// ... بقية الكود كما هو بدون تغيير
 
   if (!course) {
     return redirect("/");
@@ -115,8 +122,8 @@ export default async function SubjectPage({
                 title={chapter.title}
                 description={chapter.description}
                 isFree={chapter.isFree}
-                hasPdf={!!chapter.pdfUrl}
-                hasVideo={!!chapter.videoUrl}
+                pdfUrl={chapter.pdfUrl}
+                videoUrl={chapter.videoUrl}
               />
             ))}
           </div>
