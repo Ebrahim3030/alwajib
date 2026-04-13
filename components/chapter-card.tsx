@@ -23,10 +23,11 @@ export const ChapterCard = ({
   videoUrl,
 }: ChapterCardProps) => {
   
-  // Notice: We removed the blank tab logic. Everyone goes to the beautifully designed chapter page!
   return (
     <Link 
-      href={`/courses/${courseId}/chapters/${id}`} 
+      // Updated href to append /view at the end
+      href={`/courses/${courseId}/chapters/${id}/view`} 
+      target="_blank"
       className="group block h-full"
     >
       <div className="relative flex flex-col justify-between p-6 bg-white rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 hover:shadow-lg hover:border-emerald-200 hover:-translate-y-1 h-full min-h-[180px]">
