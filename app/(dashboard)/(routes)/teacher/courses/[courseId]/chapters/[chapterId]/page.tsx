@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Eye, LayoutDashboard, Video } from 'lucide-react'
+import { ArrowRight, Eye, LayoutDashboard, Video } from 'lucide-react'
 
 import { db } from '@/lib/db'
 import { IconBadge } from '@/components/icon-badge'
@@ -20,14 +20,19 @@ type ChapterIdPageProps = {
   }>
 }
 
-const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
-  const resolvedParams = await params
-  const userId = "user_3A830xm533ptPpeCm9o";
+export default async function ChapterIdPage({ params }: ChapterIdPageProps) {
+  // 1. فك الـ params
+  const resolvedParams = await params;
+  
+  // 2. جلب هوية المستخدم
+  const { userId } = await auth();
 
+  // 3. حماية صارمة 🛑: طرد الزوار
   if (!userId) {
-   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
-}
+    return redirect('/');
+  }
 
+  // 4. جلب بيانات الدرس (الفصل)
   const chapter = await db.chapter.findUnique({
     where: {
       id: resolvedParams.chapterId,
@@ -48,28 +53,28 @@ const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
   const completedFields = requiredFields.filter(Boolean).length
 
   const completionText = `(${completedFields}/${totalFields})`
-
   const isComplete = requiredFields.every(Boolean)
 
   return (
     <>
       {!chapter.isPublished && (
-        <Banner variant="warning" label="This chapter is unpublished. It will not be visible in the course" />
+        <Banner variant="warning" label="هذا الدرس غير منشور. لن يظهر للطلاب في محتويات المادة." />
       )}
-      <div className="p-6">
+      <div className="p-6" dir="rtl">
         <div className="flex items-center justify-between">
           <div className="w-full">
             <Link
               href={`/teacher/courses/${resolvedParams.courseId}`}
               className="mb-6 flex items-center text-sm transition hover:opacity-75"
             >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to course setup
+              {/* استخدمت ArrowRight بدلاً من ArrowLeft لتناسب الاتجاه العربي (من اليمين لليسار) */}
+              <ArrowRight className="ml-2 h-4 w-4" />
+              العودة لإعداد المادة
             </Link>
             <div className="flex w-full items-center justify-between">
               <div className="flex flex-col gap-y-2">
-                <h1 className="text-2xl font-medium">Chapter Creation</h1>
-                <span className="text-sm text-slate-700">Complete all fields {completionText}</span>
+                <h1 className="text-2xl font-medium">إعداد الدرس</h1>
+                <span className="text-sm text-slate-700">أكمل جميع الحقول {completionText}</span>
               </div>
               <ChapterActions
                 disabled={!isComplete}
@@ -83,9 +88,9 @@ const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="space-y-4">
             <div>
-              <div className="flex items-center gap-x-2">
+              <div className="flex items-center gap-x-2 mb-4">
                 <IconBadge icon={LayoutDashboard} />
-                <h2 className="text-xl">Customize your chapter</h2>
+                <h2 className="text-xl">تخصيص الدرس</h2>
               </div>
               <ChapterTitleForm
                 initialData={chapter}
@@ -99,9 +104,9 @@ const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
               />
             </div>
             <div>
-              <div className="flex items-center gap-x-2">
+              <div className="flex items-center gap-x-2 mb-4">
                 <IconBadge icon={Eye} />
-                <h2 className="text-xl">Access Settings</h2>
+                <h2 className="text-xl">إعدادات الوصول</h2>
               </div>
               <ChapterAccessForm
                 initialData={chapter}
@@ -111,9 +116,9 @@ const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
             </div>
           </div>
           <div>
-            <div className="flex items-center gap-x-2">
+            <div className="flex items-center gap-x-2 mb-4">
               <IconBadge icon={Video} />
-              <h2 className="text-xl">Add a video</h2>
+              <h2 className="text-xl">إضافة فيديو الدرس</h2>
             </div>
             <ChapterVideoForm
               initialData={chapter}
@@ -126,5 +131,3 @@ const ChapterIdPage = async ({ params }: ChapterIdPageProps) => {
     </>
   )
 }
-
-export default ChapterIdPage

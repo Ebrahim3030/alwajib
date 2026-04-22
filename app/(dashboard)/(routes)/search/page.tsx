@@ -65,12 +65,10 @@ interface SearchPageProps {
 }
 
 const SearchPage = async ({ searchParams }: SearchPageProps) => {
-  // const userId = "user_3A830xm533ptPpeCm9o";
-  const userId = "user_3A830xm533ptPpeCm9o";
+const { userId } = await auth();
 
-  if (!userId) {
-    // return redirect('/')
-  }
+  // 2. فك متغيرات البحث (لأنها Promise في التحديثات الجديدة)
+  const resolvedSearchParams = await searchParams
 
   const categories = await db.category.findMany({
     orderBy: {
@@ -80,7 +78,7 @@ const SearchPage = async ({ searchParams }: SearchPageProps) => {
 
   const courses = await getCourses({
     userId,
-    ...(await searchParams),
+    ...(resolvedSearchParams),
   })
 
   return (

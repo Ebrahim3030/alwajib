@@ -9,7 +9,7 @@ export type CourseWithProgressAndCategory = Course & {
 }
 
 type GetCoursesArgs = {
-  userId: string
+  userId: string | null
   title?: string
   categoryId?: string
 }
@@ -21,19 +21,29 @@ export async function getCourses({
 }: GetCoursesArgs): Promise<CourseWithProgressAndCategory[]> {
   try {
     const courses = await db.course.findMany({
-      where: { isPublished: true, title: { contains: title }, categoryId },
+      where: { 
+        isPublished: true, 
+        title: { contains: title }, 
+        categoryId 
+      },
       include: {
         category: true,
-        chapters: { where: { isPublished: true }, select: { id: true } },
-        purchases: { where: { userId } },
+        chapters: { 
+          where: { isPublished: true }, 
+          select: { id: true } 
+        },
+        purchases: { 
+          // 👈 1. الحماية من الانهيار للزوار
+          where: { userId: userId ?? "guest" } 
+        },
       },
       orderBy: {
         createdAt: 'desc',
       },
     })
-    // const courses = await db.course.findMany({ ... });
 
-    console.log("Check first course PDF:", courses[1]?.pdfUrl); // 👈 أضف هذا السطر للتأكد
+    // ملاحظة: الـ pdfUrl موجود في الـ chapters وليس هنا، لذلك سيعطيك undefined
+    // console.log("Check first course PDF:", courses[1]?.pdfUrl); 
 
     const coursesWithProgress: CourseWithProgressAndCategory[] = await Promise.all(
       courses.map(async (course) => {
@@ -41,7 +51,12 @@ export async function getCourses({
           return { ...course, progress: null }
         }
 
-        const progressPercentage = await getProgress(userId, course.id)
+        // 👈 2. لا نرسل طلب حساب التقدم إلا لمن لديه حساب فعلي
+        let progressPercentage = null;
+        if (userId) {
+          progressPercentage = await getProgress(userId, course.id)
+        }
+
         return {
           ...course,
           progress: progressPercentage,
@@ -50,7 +65,9 @@ export async function getCourses({
     )
 
     return coursesWithProgress
-  } catch {
+  } catch (error) {
+    // 👈 3. أضفت تسجيل الخطأ لمساعدتك في التتبع لاحقاً
+    console.log("[GET_COURSES_ERROR]", error) 
     return []
   }
 }

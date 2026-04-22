@@ -1,5 +1,4 @@
 import { Prisma } from '@prisma/client'
-import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/db'
 import CourseSidebarItem from './course-sidebar-item'
@@ -11,40 +10,45 @@ type CourseSidebarProps = {
 }
 
 export default async function CourseSidebar({ course, progressCount }: CourseSidebarProps) {
-  // const userId = "user_3A830xm533ptPpeCm9o";
-  const userId = "user_3A830xm533ptPpeCm9o";
+  // 1. جلب الهوية (بدون طرد الزوار)
+  const { userId } = await auth();
 
-  if (!userId) {
-   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
-}
-
-  const purchase = await db.purchase.findUnique({
-    where: {
-      userId_courseId: {
-        userId,
-        courseId: course.id,
+  // 2. التحقق من الشراء (نجلب البيانات فقط إذا كان هناك حساب)
+  let purchase = null;
+  if (userId) {
+    purchase = await db.purchase.findUnique({
+      where: {
+        userId_courseId: {
+          userId,
+          courseId: course.id,
+        },
       },
-    },
-  })
+    });
+  }
 
   return (
     <div className="flex h-full flex-col overflow-y-auto border-r shadow-sm">
       <div className="flex flex-col border-b p-8">
         <h1 className="text-lg font-semibold">{course.title}</h1>
+        
+        {/* 3. إظهار شريط التقدم فقط إذا كان المستخدم لديه حساب "شراء/تسجيل" */}
         {purchase ? (
           <div className="mt-10">
             <CourseProgress variant="success" value={progressCount} />
           </div>
         ) : null}
       </div>
+
       <div className="flex w-full flex-col">
         {course.chapters.map((chapter) => (
           <CourseSidebarItem
             key={chapter.id}
             id={chapter.id}
             label={chapter.title}
+            // 💡 لاحظ هنا: سيقوم بجلب صح الاكتتمال من layout بفضل خدعة الـ guest
             isCompleted={!!chapter.userProgress?.[0]?.isCompleted}
             courseId={course.id}
+            // 💡 الدرس سيقفل للزائر فقط إذا قمت أنت بإلغاء علامة "مجاني" من لوحة التحكم
             isLocked={!chapter.isFree && !purchase}
           />
         ))}

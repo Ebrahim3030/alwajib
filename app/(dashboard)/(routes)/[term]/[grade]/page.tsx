@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { redirect } from 'next/navigation'
+// import { redirect } from 'next/navigation'
 import CourseCard from '@/components/course-card'
 import { BookOpen, LayoutDashboard } from 'lucide-react'
 
@@ -54,7 +54,6 @@ const GradeSubjectsPage = async ({ params }: GradePageProps) => {
     }
     return grades[grade] || `الصف ${grade}`
   }
-  console.log(subjects)
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 p-6 text-right lg:p-10" dir="rtl">

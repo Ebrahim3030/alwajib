@@ -1,4 +1,3 @@
-// app/(course)/courses/[courseId]/page.tsx
 import { redirect } from "next/navigation";
 import { BookOpen, AlertCircle } from "lucide-react";
 import { db } from "@/lib/db";
@@ -7,18 +6,19 @@ import { ChapterCard } from "@/components/chapter-card";
 export default async function SubjectPage({
   params
 }: {
-  params: { courseId: string }
+  // 1. أعدنا الـ Promise لكي لا يعترض Next.js
+  params: Promise<{ courseId: string }> 
 }) {
-  const userId = "user_3A830xm533ptPpeCm9o"; // قم بتعديلها لـ auth() لاحقاً
-  
-  if (!userId) {
-    return redirect("/");
-  }
+  // ❌ أزلنا كود الـ userId والـ redirect لأننا نرحب بالزوار هنا
 
-  // جلب بيانات المادة مع فصولها
+  // 2. فك الـ params أولاً بالطريقة الصحيحة
+  const resolvedParams = await params;
+  const courseId = resolvedParams.courseId;
+
+  // 3. جلب بيانات المادة مع فصولها
   const course = await db.course.findUnique({
     where: {
-      id: params.courseId,
+      id: courseId,
     },
     include: {
       chapters: {
@@ -28,27 +28,15 @@ export default async function SubjectPage({
     },
   });
 
+  // إذا كانت المادة غير موجودة أصلاً (رابط خطأ)، نرجعه للرئيسية
   if (!course) {
     return redirect("/");
   }
-  {course.chapters.map((chapter) => (
-            //  <ChapterCard 
-            //  key={chapter.id}
-            //  id={chapter.id}
-            //  courseId={course.id}
-            //  title={chapter.title}
-            //  description={chapter.description}
-            //  isFree={chapter.isFree}
-            //  // 👇 التعديل هنا: نمرر الرابط بدلاً من القيمة المنطقية
-            //  pdfUrl={chapter.pdfUrl} 
-            //  videoUrl={chapter.videsoUrl}
-            //  />
-            console.log(chapter)
-            ))}
-            
-            
-            
-    return (
+
+  // 💡 إذا أردت رؤية البيانات في التيرمينال، هذا هو المكان الصحيح للطباعة:
+  // console.log("Chapters Data:", course.chapters);
+
+  return (
     <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-10" dir="rtl">
       
       {/* 1. ترويسة المادة (Hero Section) مبسطة وأنيقة */}
@@ -83,18 +71,18 @@ export default async function SubjectPage({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-           {course.chapters.map((chapter) => (
-             <ChapterCard 
-             key={chapter.id}
-             id={chapter.id}
-             courseId={course.id}
-             title={chapter.title}
-             description={chapter.description}
-             isFree={chapter.isFree}
-             // 👇 التعديل هنا: نمرر الرابط بدلاً من القيمة المنطقية
-             pdfUrl={chapter.pdfUrl} 
-             videoUrl={chapter.videoUrl}
-             />
+            {course.chapters.map((chapter) => (
+              <ChapterCard 
+                key={chapter.id}
+                id={chapter.id}
+                courseId={course.id}
+                title={chapter.title}
+                description={chapter.description}
+                isFree={chapter.isFree}
+                // 👇 الروابط ممررة بشكل صحيح الآن
+                pdfUrl={chapter.pdfUrl} 
+                videoUrl={chapter.videoUrl}
+              />
             ))}
           </div>
         )}

@@ -1,6 +1,4 @@
-// app/(dashboard)/(routes)/(root)/page.tsx
 import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 import { Sparkles, Calendar, FileText, Video, BookCheck, BellRing } from "lucide-react";
 import Link from "next/link";
 
@@ -18,14 +16,19 @@ const QuickAccessCard = ({ icon: Icon, title, href, color }: any) => (
 );
 
 export default async function Dashboard() {
-  // const { userId } = auth(); // للإنتاج
-  const userId = "user_3A830xm533ptPpeCm9o";
+  // 1. جلب هوية المستخدم بالطريقة الصحيحة وبدون طرد
+  const { userId } = await auth(); 
 
-  if (!userId) {
-    return redirect("/");
+  // 2. تجهيز متغيرات الدورات (في حال أردت عرضها للطلاب المسجلين لاحقاً)
+  // let completedCourses: any[] = [];
+  // let coursesInProgress: any[] = [];
+
+  // 3. نجلب بيانات "متابعة الدراسة" فقط إذا كان الزائر يمتلك حساباً
+  if (userId) {
+    const dashboardData = await getDashboardCourses(userId);
+    // completedCourses = dashboardData.completedCourses;
+    // coursesInProgress = dashboardData.coursesInProgress;
   }
-
-  const { completedCourses, coursesInProgress } = await getDashboardCourses(userId);
 
   return (
     <div className="p-6 md:p-10 space-y-16 max-w-7xl mx-auto" dir="rtl">
@@ -52,7 +55,7 @@ export default async function Dashboard() {
         </div>
       </div>
 
-      {/* 2. Quick Access Section (الوصول السريع - مستوحى من احتياجات الطلاب الفعلية) */}
+      {/* 2. Quick Access Section (الوصول السريع) */}
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2">
           <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">
@@ -80,7 +83,7 @@ export default async function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* 3. Term Cards Grid (تأخذ ثلثي المساحة) */}
+        {/* 3. Term Cards Grid */}
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between px-2">
             <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">
@@ -103,7 +106,7 @@ export default async function Dashboard() {
           </div>
         </div>
 
-        {/* 4. Educational Timeline/Widget (تأخذ ثلث المساحة - مستوحاة من موقع معلمك) */}
+        {/* 4. Educational Timeline/Widget */}
         <div className="lg:col-span-1 space-y-6">
            <div className="flex items-center justify-between px-2">
             <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">

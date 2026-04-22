@@ -5,19 +5,22 @@ import Chart from './_components/chart'
 import { getAnalytics } from '@/actions/get-analytics'
 
 export default async function Analytics() {
-  const userId = "user_3A830xm533ptPpeCm9o";
+  // 1. جلب هوية المستخدم
+  const { userId } = await auth();
 
+  // 2. حماية صارمة 🛑: هذه بيانات أرباح، نمنع أي زائر من الدخول!
   if (!userId) {
-   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
-}
+    return redirect('/');
+  }
 
+  // 3. نجلب الإحصائيات بأمان لأننا تأكدنا أن المستخدم مسجل
   const { data, totalRevenue, totalSales } = await getAnalytics(userId)
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir="rtl">
       <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <DataCard label="Total Revenue" value={totalRevenue} shouldFormat />
-        <DataCard label="Total Sales" value={totalSales} />
+        <DataCard label="إجمالي الأرباح" value={totalRevenue} shouldFormat />
+        <DataCard label="إجمالي المبيعات" value={totalSales} />
       </div>
 
       <Chart data={data} />

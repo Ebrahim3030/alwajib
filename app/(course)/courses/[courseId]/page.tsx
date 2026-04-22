@@ -1,45 +1,3 @@
-// import { redirect } from 'next/navigation'
-// import { db } from '@/lib/db'
-
-// const CourseIdPage = async ({ params }: { params: Promise<{ courseId: string }> }) => {
-//   const { courseId } = await params
-//   const course = await db.course.findUnique({
-//     where: {
-//       id: courseId,
-//     },
-//     include: {
-//       chapters: {
-//         where: {
-//           isPublished: true,
-//         },
-//         orderBy: {
-//           position: 'asc',
-//         },
-//       },
-//     },
-//   })
-//   console.log(`the cours is ${courseId}`)
-//   if (!course) {
-//     return redirect('/')
-//   }
-
-//   // return redirect(`/courses/${course.id}/chapters/${course.chapters[0].id}`)
-//     // return redirect(`/courses/${course.id}`)
-    
-//     return(
-//       <>
-//       <div>
-//         course is {courseId}
-//       </div>
-//       </>
-//     )
-// }
-
-// export default CourseIdPage
-
-// app/(course)/courses/[courseId]/page.tsx
-// app/(course)/courses/[courseId]/page.tsx
-// app/(course)/courses/[courseId]/page.tsx
 import { redirect } from "next/navigation";
 import { BookOpen, AlertCircle } from "lucide-react";
 import { db } from "@/lib/db";
@@ -48,22 +6,19 @@ import { ChapterCard } from "@/components/chapter-card";
 export default async function SubjectPage({
   params
 }: {
-  params: Promise<{ courseId: string }> // 👈 1. تعديل النوع ليصبح Promise
+  params: Promise<{ courseId: string }>
 }) {
-  const userId = "user_3A830xm533ptPpeCm9o";
+  // 1. لا داعي لجلب الـ userId هنا ولا نضع شرط redirect للزوار
+  // لأننا نريد أن يرى الجميع قائمة الدروس والمحتوى العام للمادة
   
-  if (!userId) {
-    return redirect("/");
-  }
-
-  // 👈 2. السطران السحريان لحل المشكلة: فك الـ params أولاً
+  // 2. فك الـ params
   const resolvedParams = await params;
   const courseId = resolvedParams.courseId;
 
-  // جلب بيانات المادة مع فصولها
+  // 3. جلب بيانات المادة مع فصولها
   const course = await db.course.findUnique({
     where: {
-      id: courseId, // 👈 3. استخدام courseId النظيف هنا (بدون params.)
+      id: courseId,
     },
     include: {
       chapters: {
@@ -73,8 +28,6 @@ export default async function SubjectPage({
     },
   });
 
-// ... بقية الكود كما هو بدون تغيير
-
   if (!course) {
     return redirect("/");
   }
@@ -82,7 +35,7 @@ export default async function SubjectPage({
   return (
     <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-10" dir="rtl">
       
-      {/* 1. ترويسة المادة (Hero Section) مبسطة وأنيقة */}
+      {/* 1. ترويسة المادة (Hero Section) */}
       <div className="relative overflow-hidden rounded-[2rem] bg-slate-900 p-8 md:p-12 text-white shadow-xl">
         <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/20 rounded-full blur-[80px] -mr-20 -mt-20 pointer-events-none" />
         

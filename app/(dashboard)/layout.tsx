@@ -1,7 +1,7 @@
 // app/(dashboard)/layout.tsx
 import { Navbar } from './_components/navbar'
 import { Footer } from './_components/footer'
-import Sidebar from './_components/sidebar'
+// import Sidebar from './_components/sidebar'
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   return (

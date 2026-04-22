@@ -20,19 +20,31 @@ type CourseIdPageProps = {
   }>
 }
 
-const CourseIdPage = async ({ params }: CourseIdPageProps) => {
-  const resolvedParams = await params
-  const userId = "user_3A830xm533ptPpeCm9o";
+export default async function CourseIdPage({ params }: CourseIdPageProps) {
+  // 1. فك الـ params
+  const resolvedParams = await params;
+  
+  // 2. جلب هوية المستخدم بشكل ديناميكي
+  const { userId } = await auth();
 
+  // 3. حماية صارمة 🛑: طرد الزوار وأي شخص غير مسجل
   if (!userId) {
-   // اترك الكود يكمل ليعرض الصفحة العامة أو الكورسات المتاحة للجميع
-}
+    return redirect('/');
+  }
 
+  // 4. جلب المادة والتأكد من أن من يحاول تعديلها هو "نفسه" من قام بإنشائها
   const course = await db.course.findUnique({
-    where: { id: resolvedParams.courseId, createdById: userId },
-    include: { attachments: { orderBy: { createdAt: 'desc' } }, chapters: { orderBy: { position: 'asc' } } },
+    where: { 
+      id: resolvedParams.courseId, 
+      createdById: userId // أمان إضافي: لا يستطيع معلم آخر تعديل مادتك
+    },
+    include: { 
+      attachments: { orderBy: { createdAt: 'desc' } }, 
+      chapters: { orderBy: { position: 'asc' } } 
+    },
   })
 
+  // إذا لم يجد المادة (أو كان يحاول تعديل مادة ليست له)، اطرده للرئيسية
   if (!course) {
     return redirect('/')
   }
@@ -61,20 +73,22 @@ const CourseIdPage = async ({ params }: CourseIdPageProps) => {
 
   return (
     <>
-      {!course.isPublished && <Banner label="This course is unpublished. It will not be visible to the students." />}
-      <div className="p-6">
-        <div className="flex items-cنممىونيسرenter justify-between">
+      {!course.isPublished && (
+        <Banner label="هذه المادة غير منشورة. لن تظهر للطلاب في صفحة البحث." />
+      )}
+      <div className="p-6" dir="rtl">
+        <div className="flex items-center justify-between">
           <div className="flex flex-col gap-y-2">
-            <h1 className="text-2xl font-medium">Course setup</h1>
-            <span className="text-sm text-slate-700">Complete all fields {completionText}</span>
+            <h1 className="text-2xl font-medium">إعداد المادة</h1>
+            <span className="text-sm text-slate-700">أكمل جميع الحقول {completionText}</span>
           </div>
           <Actions disabled={!isComplete} courseId={resolvedParams.courseId} isPublished={course.isPublished} />
         </div>
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
-            <div className="flex items-center gap-x-2">
+            <div className="flex items-center gap-x-2 mb-4">
               <IconBadge icon={LayoutDashboard} />
-              <h2 className="text-xl">Customize your course</h2>
+              <h2 className="text-xl">تخصيص المادة</h2>
             </div>
             <TitleForm initialData={course} courseId={course.id} />
             <DescriptionForm initialData={course} courseId={course.id} />
@@ -82,7 +96,7 @@ const CourseIdPage = async ({ params }: CourseIdPageProps) => {
             <CategoryForm
               initialData={course}
               courseId={course.id}
-              options={categories.map((category: { name: any; id: any }) => ({
+              options={categories.map((category: { name: string; id: string }) => ({
                 label: category.name,
                 value: category.id,
               }))}
@@ -90,23 +104,23 @@ const CourseIdPage = async ({ params }: CourseIdPageProps) => {
           </div>
           <div className="space-y-6">
             <div>
-              <div className="flex items-center gap-x-2">
+              <div className="flex items-center gap-x-2 mb-4">
                 <IconBadge icon={ListChecks} />
-                <h2 className="text-xl">Course chapters</h2>
+                <h2 className="text-xl">فصول المادة (الدروس)</h2>
               </div>
               <ChaptersForm initialData={course} courseId={course.id} />
             </div>
             <div>
-              <div className="flex items-center gap-x-2">
+              <div className="flex items-center gap-x-2 mb-4">
                 <IconBadge icon={CircleDollarSign} />
-                <h2 className="text-xl">Sell your course</h2>
+                <h2 className="text-xl">تسعير المادة</h2>
               </div>
               <PriceForm initialData={course} courseId={course.id} />
             </div>
             <div>
-              <div className="flex items-center gap-x-2">
+              <div className="flex items-center gap-x-2 mb-4">
                 <IconBadge icon={File} />
-                <h2 className="text-xl">Resources & Attachments</h2>
+                <h2 className="text-xl">المرفقات والمصادر</h2>
               </div>
               <AttachmentForm initialData={course} courseId={course.id} />
             </div>
@@ -116,5 +130,3 @@ const CourseIdPage = async ({ params }: CourseIdPageProps) => {
     </>
   )
 }
-
-export default CourseIdPage
