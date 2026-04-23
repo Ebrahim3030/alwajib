@@ -10,7 +10,8 @@ const isPublicRoute = createRouteMatcher([
   '/second-term(.*)',      // المجلد الديناميكي [term] وما بداخله
   '/courses(.*)',          // استعراض تفاصيل الكورسات
   '/api/webhook(.*)',      // المسارات الخلفية لـ Clerk و Stripe
-  '/api/uploadthing(.*)'   // مسار رفع الملفات
+  '/api/uploadthing(.*)',   // مسار رفع الملفات
+  '/coming-soon'
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
