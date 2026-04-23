@@ -37,7 +37,7 @@ export default async function Dashboard() {
       <div className="relative overflow-hidden rounded-[3rem] bg-slate-950 p-10 md:p-20 text-white shadow-2xl border border-slate-800">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] -mr-40 -mt-40 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[120px] -ml-40 -mb-40 pointer-events-none" />
-        <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5 pointer-events-none" />
+        {/* <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5 pointer-events-none" /> */}
 
         <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
           <div className="inline-flex items-center gap-x-2 text-emerald-400 mb-8 px-4 py-2 bg-emerald-400/10 rounded-full border border-emerald-400/20 backdrop-blur-md cursor-default">
