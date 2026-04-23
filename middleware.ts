@@ -1,18 +1,28 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server"; // 🔴 سطر جديد: استيراد أداة التوجيه الخاصة بـ Next.js
 
-// 1. تحديد المسارات المسموح للزوار الدخول إليها بدون حساب
 const isPublicRoute = createRouteMatcher([
   '/',                     // الصفحة الرئيسية
+  // '/sign-in(.*)',       // معطلة لأنك لا تستخدمها حالياً
+  // '/sign-up(.*)',       // معطلة لأنك لا تستخدمها حالياً
   '/search',               // صفحة البحث
-  '/courses/(.*)',         // أي صفحة داخل الكورسات (استعراض، دروس)
-  '/api/webhook',          // يجب أن يكون مفتوحاً لكي يستقبل تحديثات Clerk و Stripe
-  '/api/uploadthing'       // نحميه من الداخل وليس من هنا
+  '/first-term(.*)',       // المجلد الديناميكي [term] وما بداخله
+  '/second-term(.*)',      // المجلد الديناميكي [term] وما بداخله
+  '/courses(.*)',          // استعراض تفاصيل الكورسات
+  '/api/webhook(.*)',      // المسارات الخلفية لـ Clerk و Stripe
+  '/api/uploadthing(.*)'   // مسار رفع الملفات
 ]);
 
 export default clerkMiddleware(async(auth, request) => {
-  // إذا لم يكن المسار عاماً، قم بحمايته (اجبره على الدخول)
+  // إذا كان المسار محمي (غير موجود في القائمة أعلاه)
   if (!isPublicRoute(request)) {
-     await auth.protect();
+    const { userId } = await auth(); // نفحص إذا كان هناك مستخدم مسجل بالفعل
+
+    // إذا لم يكن هناك مستخدم، نوجهه فوراً للصفحة الرئيسية
+    if (!userId) {
+      const homeUrl = new URL('/', request.url);
+      return NextResponse.redirect(homeUrl);
+    }
   }
 });
 
