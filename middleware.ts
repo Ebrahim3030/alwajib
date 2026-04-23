@@ -13,12 +13,19 @@ const isPublicRoute = createRouteMatcher([
   '/api/uploadthing(.*)'   // مسار رفع الملفات
 ]);
 
-export default clerkMiddleware(async(auth, request) => {
-  // إذا كان المسار محمي (غير موجود في القائمة أعلاه)
-  if (!isPublicRoute(request)) {
-    const { userId } = await auth(); // نفحص إذا كان هناك مستخدم مسجل بالفعل
+export default clerkMiddleware(async (auth, request) => {
+  
+  // 🛑 المفتاح السحري: وضع الصيانة (يعمل فقط على alwajeb.net)
+  // إذا كان الموقع على السيرفر الحي، والزائر ليس في صفحة "قريباً"، قم بتحويله إليها فوراً
+  if (process.env.NODE_ENV === 'production' && request.nextUrl.pathname !== '/coming-soon') {
+    const comingSoonUrl = new URL('/coming-soon', request.url);
+    return NextResponse.redirect(comingSoonUrl);
+  }
 
-    // إذا لم يكن هناك مستخدم، نوجهه فوراً للصفحة الرئيسية
+  // الكود الأصلي لحماية باقي المسارات (سيعمل طبيعياً على جهازك المحلي)
+  if (!isPublicRoute(request)) {
+    const { userId } = await auth(); 
+
     if (!userId) {
       const homeUrl = new URL('/', request.url);
       return NextResponse.redirect(homeUrl);
@@ -28,9 +35,7 @@ export default clerkMiddleware(async(auth, request) => {
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
     '/(api|trpc)(.*)',
   ],
 };
