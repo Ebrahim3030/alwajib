@@ -1,110 +1,116 @@
-import { GradeCard } from "@/components/grade-card";
-import { ArrowLeft, BookOpen } from "lucide-react";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+'use client'
 
-interface TermPageProps {
-  params: Promise<{ term: string }>;
+import { useState } from 'react'
+import { useRouter, useParams } from 'next/navigation'
+import { ChevronDown, Layers, ArrowRight } from 'lucide-react'
+
+const GRADES_AR: Record<number, string> = {
+  1: 'الأول', 2: 'الثاني', 3: 'الثالث',
+  4: 'الرابع', 5: 'الخامس', 6: 'السادس',
 }
 
-const TermPage = async ({ params }: TermPageProps) => {
-  const { term } = await params;
+const STAGES = [
+  {
+    id: 'primary',
+    label: 'المرحلة الابتدائية',
+    sub: '٦ صفوف · من الأول إلى السادس',
+    iconClass: 'amber',
+    iconLetter: 'ا',
+    grades: [1, 2, 3, 4, 5, 6].map((n) => ({ id: n, name: `الصف ${GRADES_AR[n]}`, stage: 'ابتدائي' })),
+  },
+  {
+    id: 'middle',
+    label: 'المرحلة الإعدادية',
+    sub: '٣ صفوف · من الأول إلى الثالث',
+    iconClass: 'coral',
+    iconLetter: 'إ',
+    grades: [7, 8, 9].map((n, i) => ({ id: n, name: `الصف ${GRADES_AR[i + 1]}`, stage: 'إعدادي' })),
+  },
+  {
+    id: 'high',
+    label: 'المرحلة الثانوية',
+    sub: '٣ صفوف · من الأول إلى الثالث',
+    iconClass: 'mint',
+    iconLetter: 'ث',
+    grades: [10, 11, 12].map((n, i) => ({ id: n, name: `الصف ${GRADES_AR[i + 1]}`, stage: 'ثانوي' })),
+  },
+]
 
-  // التحقق من صحة الترم في الرابط
-  const isFirstTerm = term === "first-term";
-  const isSecondTerm = term === "second-term";
+export default function TermPage() {
+  const params = useParams()
+  const term = params.term as string
+  const router = useRouter()
+  const [expanded, setExpanded] = useState<string>('primary')
 
-  if (!isFirstTerm && !isSecondTerm) {
-    return notFound();
+  if (term !== 'first-term' && term !== 'second-term') {
+    router.replace('/')
+    return null
   }
 
-  const termTitle = isFirstTerm ? "الفصل الدراسي الأول" : "الفصل الدراسي الثاني";
+  const termTitle = term === 'second-term' ? 'الفصل الدراسي الثاني' : 'الفصل الدراسي الأول'
 
   return (
-    <div className="p-6 space-y-8 max-w-7xl mx-auto text-right" dir="rtl">
-      {/* الهيدر */}
+    <div className="mj-container mj-fade-in" style={{ paddingBottom: 80 }}>
 
-      <div className="relative bg-slate-900 rounded-[2.5rem] p-10 overflow-hidden text-white mb-10">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl -mr-20 -mt-20"></div>
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-x-2 text-emerald-400 mb-4">
-              <BookOpen className="w-5 h-5" />
-              <span className="text-sm font-bold tracking-widest uppercase">مكتبة الواجب</span>
-            </div>
-            <h1 className="text-4xl font-black">{termTitle}</h1>
-            <p className="text-slate-400 mt-3 font-medium">كل ما تحتاجه من كتب وشروحات ومذكرات في مكان واحد</p>
-          </div>
-          <Link href="/" className="px-6 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-2xl border border-white/10 transition flex items-center gap-x-2 text-sm font-bold">
-            العودة للرئيسية
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
+      {/* Hero */}
+      <section className="mj-course-hero" style={{ marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <img src="/dot-pattern.svg" alt="" style={{ position: 'absolute', top: 20, left: 30, width: 70, opacity: 0.4 }} />
+        <img src="/arrow-doodle-down.svg" alt="" style={{ position: 'absolute', bottom: 20, left: 80, width: 80, opacity: 0.5 }} />
+        <div>
+          <span className="mj-ch-pill"><Layers size={12} /> مكتبة الواجب</span>
+          <h1 className="mj-ch-title">{termTitle}</h1>
+          <p className="mj-ch-sub">كل ما تحتاجه من كتب وشروحات ومذكرات في مكان واحد</p>
         </div>
-      </div>
-      <div className="space-y-10">
-        {/* المرحلة الابتدائية */}
-        <section>
-          <h2 className="text-xl font-bold text-slate-700 mb-6 flex items-center gap-x-2">
-            <span className="w-2 h-8 bg-blue-500 rounded-full"></span>
-            المرحلة الابتدائية
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((grade) => (
-              <GradeCard 
-                key={grade}
-                level="ابتدائي"
-                title={`الصف ${grade === 1 ? 'الأول' : grade === 2 ? 'الثاني' : grade === 3 ? 'الثالث' : grade === 4 ? 'الرابع' : grade === 5 ? 'الخامس' : 'السادس'}`}
-                // تعديل الرابط ليكون ديناميكياً: /[term]/[grade]
-                href={`/${term}/${grade}`} 
-                iconType="elementary"
-                color="blue"
-              />
-            ))}
-          </div>
-        </section>
+        <button
+          onClick={() => router.push('/')}
+          className="mj-btn mj-btn-outline"
+          style={{ borderColor: 'rgba(255,255,255,0.3)', color: '#fff' }}
+        >
+          <ArrowRight size={18} /> العودة للرئيسية
+        </button>
+      </section>
 
-        {/* المرحلة الإعدادية */}
-        <section>
-          <h2 className="text-xl font-bold text-slate-700 mb-6 flex items-center gap-x-2">
-            <span className="w-2 h-8 bg-orange-500 rounded-full"></span>
-            المرحلة الإعدادية
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {[7, 8, 9].map((grade) => (
-              <GradeCard 
-                key={grade}
-                level="إعدادي"
-                title={`الصف ${grade === 7 ? 'الأول' : grade === 8 ? 'الثاني' : 'الثالث'}`}
-                href={`/${term}/${grade}`}
-                iconType="middle"
-                color="orange"
-              />
-            ))}
-          </div>
-        </section>
+      {/* Stage Cards */}
+      <div style={{ marginTop: 40 }}>
+        {STAGES.map((stage) => {
+          const isOpen = expanded === stage.id
+          return (
+            <div key={stage.id} className={`mj-stage-card ${isOpen ? 'expanded' : ''}`}>
+              <div
+                className="mj-stage-head"
+                onClick={() => setExpanded(isOpen ? '' : stage.id)}
+              >
+                <div className="mj-stage-info">
+                  <div className={`mj-stage-icon ${stage.iconClass}`}>{stage.iconLetter}</div>
+                  <div>
+                    <div className="mj-stage-title">{stage.label}</div>
+                    <div className="mj-stage-meta">{stage.sub}</div>
+                  </div>
+                </div>
+                <button className="mj-stage-toggle">
+                  <ChevronDown size={20} />
+                </button>
+              </div>
 
-        {/* المرحلة الثانوية */}
-        <section>
-          <h2 className="text-xl font-bold text-slate-700 mb-6 flex items-center gap-x-2">
-            <span className="w-2 h-8 bg-purple-500 rounded-full"></span>
-            المرحلة الثانوية
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {[10, 11, 12].map((grade) => (
-              <GradeCard 
-                key={grade}
-                level="ثانوي"
-                title={`الصف ${grade === 10 ? 'الأول' : grade === 11 ? 'الثاني' : 'الثالث'}`}
-                href={`/${term}/${grade}`}
-                iconType="high"
-                color="purple"
-              />
-            ))}
-          </div>
-        </section>
+              {isOpen && (
+                <div className="mj-grade-grid mj-fade-in">
+                  {stage.grades.map((g) => (
+                    <div
+                      key={g.id}
+                      className="mj-grade-card"
+                      onClick={() => router.push(`/${term}/${g.id}`)}
+                    >
+                      <div className="mj-gc-num">{g.id}</div>
+                      <div className="mj-gc-name">{g.name}</div>
+                      <div className="mj-gc-stage-tag">{g.stage}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
-  );
-};
-
-export default TermPage;
+  )
+}

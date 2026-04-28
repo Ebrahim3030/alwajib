@@ -1,156 +1,177 @@
-import { auth } from "@clerk/nextjs/server";
-import { Sparkles, Calendar, FileText, Video, BookCheck, BellRing } from "lucide-react";
-import Link from "next/link";
+import Link from 'next/link'
+import {
+  Calendar, FileText, Video, BookCheck, BellRing,
+  Layers, ArrowLeft, Send, ChevronDown,
+} from 'lucide-react'
+import { SubjectIcon } from '@/components/subject-icon'
 
-import { getDashboardCourses } from "@/actions/get-dashboard-courses";
-import { TermCard } from "./_components/term-card";
+const today = new Date()
+const DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 
-// مكون فرعي للأقسام السريعة (Quick Access)
-const QuickAccessCard = ({ icon: Icon, title, href, color }: any) => (
-  <Link href={href} className="group flex flex-col items-center justify-center p-6 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-all hover:-translate-y-1">
-    <div className={`p-4 rounded-2xl mb-4 transition-colors ${color}`}>
-      <Icon className="w-8 h-8" />
-    </div>
-    <h3 className="font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">{title}</h3>
-  </Link>
-);
+const QUICK_TILES = [
+  { label: 'المراجعة النهائية', sub: 'مذكرات شاملة', subj: 'islamic' as const, bg: 'rgba(255,200,61,0.14)', ic: '#FFC83D', href: '/search?category=final' },
+  { label: 'شروحات فيديو', sub: '+200 درس مرئي', subj: 'science' as const, bg: 'rgba(156,123,255,0.14)', ic: '#9C7BFF', href: '/search?category=video' },
+  { label: 'مذكرات وملخصات', sub: 'كل المراحل', subj: 'arabic' as const, bg: 'rgba(91,168,255,0.14)', ic: '#5BA8FF', href: '/search?category=summaries' },
+  { label: 'نماذج اختبارات', sub: 'مع نموذج الإجابة', subj: 'social' as const, bg: 'rgba(229,82,75,0.14)', ic: '#E5524B', href: '/search?category=exams' },
+]
 
-export default async function Dashboard() {
-  // 1. جلب هوية المستخدم بالطريقة الصحيحة وبدون طرد
-  const { userId } = await auth(); 
-
-  // 2. تجهيز متغيرات الدورات (في حال أردت عرضها للطلاب المسجلين لاحقاً)
-  // let completedCourses: any[] = [];
-  // let coursesInProgress: any[] = [];
-
-  // 3. نجلب بيانات "متابعة الدراسة" فقط إذا كان الزائر يمتلك حساباً
-  if (userId) {
-    const dashboardData = await getDashboardCourses(userId);
-    // completedCourses = dashboardData.completedCourses;
-    // coursesInProgress = dashboardData.coursesInProgress;
-  }
+export default async function HomePage() {
+  const dayName = DAYS_AR[today.getDay()]
+  const monthName = MONTHS_AR[today.getMonth()]
+  const dayNum = today.getDate()
 
   return (
-    <div className="p-6 md:p-10 space-y-16 max-w-7xl mx-auto" dir="rtl">
-      
-      {/* 1. Hero Section (تم الحفاظ على التصميم الفخم) */}
-      <div className="relative overflow-hidden rounded-[3rem] bg-slate-950 p-10 md:p-20 text-white shadow-2xl border border-slate-800">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] -mr-40 -mt-40 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[120px] -ml-40 -mb-40 pointer-events-none" />
-        {/* <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5 pointer-events-none" /> */}
+    <div className="mj-container mj-fade-in" style={{ paddingBottom: 80 }}>
 
-        <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
-          <div className="inline-flex items-center gap-x-2 text-emerald-400 mb-8 px-4 py-2 bg-emerald-400/10 rounded-full border border-emerald-400/20 backdrop-blur-md cursor-default">
-            <Sparkles className="w-5 h-5 animate-pulse" />
-            <span className="text-sm font-bold tracking-widest uppercase">منصة الواجب التعليمية</span>
+      {/* ── Hero ─────────────────────────────────────────── */}
+      <section className="mj-hero">
+        <img src="/dot-pattern.svg" alt="" style={{ position: 'absolute', top: 30, right: 30, width: 80, opacity: 0.5, pointerEvents: 'none' }} />
+        <img src="/dot-pattern.svg" alt="" style={{ position: 'absolute', bottom: 30, left: 30, width: 80, opacity: 0.5, pointerEvents: 'none' }} />
+        <img src="/arrow-doodle-down.svg" alt="" style={{ position: 'absolute', top: 32, left: 40, width: 110, opacity: 0.85, transform: 'rotate(-15deg)', pointerEvents: 'none' }} />
+        <img src="/arrow-doodle-up.svg" alt="" style={{ position: 'absolute', bottom: 40, right: 60, width: 130, opacity: 0.85, transform: 'rotate(20deg)', pointerEvents: 'none' }} />
+
+        <div className="mj-hero-center">
+          <div className="mj-hero-pill">
+            <span className="mj-dot" style={{ background: 'var(--brand-mint)' }} />
+            منصة الواجب التعليمية
           </div>
-          
-          <h1 className="text-5xl md:text-7xl font-black mb-8 leading-[1.3] tracking-tight">
-            طريقك نحو <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400">التفوق الدراسي</span> يبدأ من هنا
+          <h1 className="mj-hero-h1">
+            طريقك نحو <span className="t-arabic-script">التفوق الدراسي</span> يبدأ من هنا
           </h1>
-          
-          <p className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed max-w-2xl mx-auto">
+          <p className="mj-hero-p">
             مذكرات، نماذج اختبارات، وشروحات مبسطة لجميع المراحل. اختر وجهتك وابدأ المذاكرة بذكاء.
           </p>
-        </div>
-      </div>
-
-      {/* 2. Quick Access Section (الوصول السريع) */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between px-2">
-          <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">
-            <span className="w-1.5 h-6 bg-emerald-500 rounded-full" /> الوصول السريع
-          </h2>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          <QuickAccessCard 
-            icon={BookCheck} title="نماذج اختبارات" href="/search?category=exams" 
-            color="bg-rose-100 text-rose-600 group-hover:bg-rose-600 group-hover:text-white" 
-          />
-          <QuickAccessCard 
-            icon={FileText} title="مذكرات وملخصات" href="/search?category=summaries" 
-            color="bg-sky-100 text-sky-600 group-hover:bg-sky-600 group-hover:text-white" 
-          />
-          <QuickAccessCard 
-            icon={Video} title="شروحات فيديو" href="/search?category=video" 
-            color="bg-purple-100 text-purple-600 group-hover:bg-purple-600 group-hover:text-white" 
-          />
-          <QuickAccessCard 
-            icon={BellRing} title="المراجعة النهائية" href="/search?category=final" 
-            color="bg-amber-100 text-amber-600 group-hover:bg-amber-600 group-hover:text-white" 
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* 3. Term Cards Grid */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex items-center justify-between px-2">
-            <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">
-              <span className="w-1.5 h-6 bg-sky-500 rounded-full" /> المسارات الدراسية
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <TermCard 
-              title="الفصل الدراسي الأول"
-              description="مقررات ومذكرات النصف الأول بتنظيم يسهل عليك المذاكرة."
-              color="emerald"
-              href="/first-term"
-            />
-            <TermCard 
-              title="الفصل الدراسي الثاني"
-              description="محتوى شامل ومحدث استعداداً للاختبارات النهائية."
-              color="sky"
-              href="/second-term"
-            />
+          <div className="mj-hero-cta">
+            <Link href="/first-term" className="mj-btn mj-btn-primary mj-btn-lg">
+              ابدأ المذاكرة الآن <ArrowLeft size={18} />
+            </Link>
+            <Link href="/first-term" className="mj-btn mj-btn-outline mj-btn-lg">
+              تصفح المقررات
+            </Link>
           </div>
         </div>
+      </section>
 
-        {/* 4. Educational Timeline/Widget */}
-        <div className="lg:col-span-1 space-y-6">
-           <div className="flex items-center justify-between px-2">
-            <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">
-              <span className="w-1.5 h-6 bg-amber-500 rounded-full" /> التقويم الدراسي
-            </h2>
-          </div>
-          
-          <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 h-full flex flex-col justify-center space-y-6">
-            <div className="flex items-center gap-4 border-b border-slate-100 pb-4">
-              <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
-                <Calendar className="w-6 h-6" />
+      {/* ── Quick Access ──────────────────────────────────── */}
+      <section style={{ marginTop: 48 }}>
+        <div className="mj-eyebrow-row">
+          <div className="mj-eyebrow-bar" />
+          <div className="mj-eyebrow-title">الوصول السريع</div>
+        </div>
+        <div className="mj-quick-grid" style={{ marginTop: 18 }}>
+          {QUICK_TILES.map((t) => (
+            <Link key={t.label} href={t.href} className="mj-quick-tile">
+              <div className="mj-qt-ic" style={{ background: t.bg, color: t.ic }}>
+                <SubjectIcon subject={t.subj} size={36} />
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-500">اليوم</p>
-                <p className="font-black text-slate-800">{new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                <div className="mj-qt-sub">{t.sub}</div>
+                <div className="mj-qt-label">{t.label}</div>
               </div>
-            </div>
+              <img src="/dot-pattern.svg" alt="" style={{ position: 'absolute', bottom: -10, left: -10, width: 60, opacity: 0.18, pointerEvents: 'none' }} />
+            </Link>
+          ))}
+        </div>
+      </section>
 
-            {/* عداد الإجازات والاختبارات */}
-            <div className="space-y-4">
-              <div className="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100">
-                <span className="font-bold text-slate-700">الاختبارات النهائية</span>
-                <span className="bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-sm font-black">متبقي 45 يوم</span>
-              </div>
-              <div className="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100">
-                <span className="font-bold text-slate-700">إجازة نهاية العام</span>
-                <span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-sm font-black">متبقي 60 يوم</span>
-              </div>
-            </div>
+      {/* ── Calendar + Terms ──────────────────────────────── */}
+      <section style={{ marginTop: 56, display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 24 }}>
+        {/* Left column: calendar + telegram */}
+        <div>
+          <div className="mj-eyebrow-row">
+            <div className="mj-eyebrow-bar" />
+            <div className="mj-eyebrow-title">التقويم الدراسي</div>
+          </div>
 
-            {/* بانر الانضمام للمجتمع */}
-            <div className="mt-auto pt-6">
-              <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-5 text-white text-center shadow-lg shadow-purple-500/30">
-                <h3 className="font-black mb-2">انضم لمجتمع الواجب</h3>
-                <p className="text-white/80 text-sm mb-4">احصل على أحدث التلخيصات فور نزولها</p>
-                <button className="w-full bg-white text-purple-600 font-bold py-2 rounded-xl hover:bg-slate-50 transition-colors">
-                  قناة التليجرام
-                </button>
+          <div className="mj-cal-card" style={{ marginTop: 18 }}>
+            <div className="mj-cal-row">
+              <div>
+                <div className="mj-cal-day">{dayNum}</div>
+                <div className="mj-cal-month">{`${dayName}، ${monthName} ${today.getFullYear()}`}</div>
+              </div>
+              <div className="mj-cal-icon"><Calendar size={20} /></div>
+            </div>
+            <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="mj-schedule-item">
+                <span className="mj-pill mj-pill-coral" style={{ fontSize: 11, padding: '4px 10px' }}>متبقي ٤٥ يوم</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--fg-1)' }}>الاختبارات النهائية</span>
+              </div>
+              <div className="mj-schedule-item">
+                <span className="mj-pill mj-pill-mint" style={{ fontSize: 11, padding: '4px 10px' }}>متبقي ٦٠ يوم</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--fg-1)' }}>إجازة نهاية العام</span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
+          <div className="mj-tg-card" style={{ marginTop: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,200,61,0.18)', color: '#FFC83D', display: 'grid', placeItems: 'center' }}>
+                <Send size={18} />
+              </div>
+              <div className="mj-tg-title">انضم لمجتمع الواجب</div>
+            </div>
+            <div className="mj-tg-desc">احصل على أحدث الملخصات فور نزولها وتنبيهات الاختبارات على قناتنا الرسمية.</div>
+            <button className="mj-tg-cta">
+              <Send size={16} /> قناة التليجرام
+            </button>
+          </div>
+        </div>
+
+        {/* Right column: term cards + stats */}
+        <div>
+          <div className="mj-eyebrow-row">
+            <div className="mj-eyebrow-bar mint" />
+            <div className="mj-eyebrow-title">المسارات الدراسية</div>
+          </div>
+
+          <div className="mj-term-grid" style={{ marginTop: 18 }}>
+            <Link href="/first-term" className="mj-term-card mj-term-1">
+              <span className="mj-tc-eyebrow">
+                <Layers size={12} /> الترم الأول
+              </span>
+              <div>
+                <h3 className="mj-tc-title">الفصل الدراسي الأول</h3>
+                <p className="mj-tc-desc">مقررات ومذكرات النصف الأول بتنظيم يسهل عليك المذاكرة والمراجعة.</p>
+              </div>
+              <span className="mj-tc-cta">تصفح المقررات <ArrowLeft size={16} /></span>
+              <img src="/arrow-doodle-up.svg" className="mj-tc-doodle" alt="" />
+            </Link>
+
+            <Link href="/second-term" className="mj-term-card mj-term-2">
+              <span className="mj-tc-eyebrow">
+                <Layers size={12} /> الترم الثاني
+              </span>
+              <div>
+                <h3 className="mj-tc-title">الفصل الدراسي الثاني</h3>
+                <p className="mj-tc-desc">محتوى شامل ومحدّث استعدادًا للاختبارات النهائية لكل الصفوف.</p>
+              </div>
+              <span className="mj-tc-cta">تصفح المقررات <ArrowLeft size={16} /></span>
+              <img src="/arrow-doodle-down.svg" className="mj-tc-doodle" alt="" />
+            </Link>
+          </div>
+
+          {/* Stats strip */}
+          <div className="mj-stat-strip" style={{ marginTop: 20 }}>
+            <div className="mj-stat-card">
+              <div className="mj-stat-num">+٥٠</div>
+              <div className="mj-stat-label">مادة دراسية</div>
+            </div>
+            <div className="mj-stat-card">
+              <div className="mj-stat-num" style={{ color: 'var(--brand-mint)' }}>+٢٠٠</div>
+              <div className="mj-stat-label">شرح فيديو</div>
+            </div>
+            <div className="mj-stat-card">
+              <div className="mj-stat-num" style={{ color: 'var(--brand-coral)' }}>+١٢</div>
+              <div className="mj-stat-label">صف دراسي</div>
+            </div>
+            <div className="mj-stat-card">
+              <div className="mj-stat-num">٢٤/٧</div>
+              <div className="mj-stat-label">دعم فني</div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
-  );
+  )
 }

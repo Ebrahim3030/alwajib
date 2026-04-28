@@ -1,99 +1,66 @@
 import { db } from '@/lib/db'
-// import { redirect } from 'next/navigation'
 import CourseCard from '@/components/course-card'
-import { BookOpen, LayoutDashboard } from 'lucide-react'
-
-// 1. تعريف النوع الذي يدمج الكورس مع العلاقات المطلوبة
-// type CourseWithChaptersAndCategory = Prisma.CourseGetPayload<{
-//   include: {
-//     category: true;
-//     chapters: { where: { isPublished: true } };
-//   };
-// }>;
+import { BookOpen, Layers } from 'lucide-react'
+import { SubjectIcon } from '@/components/subject-icon'
 
 interface GradePageProps {
-  params: Promise<{
-    term: string
-    grade: string
-  }>
+  params: Promise<{ term: string; grade: string }>
 }
 
-const GradeSubjectsPage = async ({ params }: GradePageProps) => {
-  const resolvedParams = await params
-  const termNumber = resolvedParams.term === 'first-term' ? 1 : 2
-  const gradeNumber = parseInt(resolvedParams.grade)
+const GRADE_NAMES: Record<number, string> = {
+  1: 'الأول الابتدائي', 2: 'الثاني الابتدائي', 3: 'الثالث الابتدائي',
+  4: 'الرابع الابتدائي', 5: 'الخامس الابتدائي', 6: 'السادس الابتدائي',
+  7: 'الأول الإعدادي', 8: 'الثاني الإعدادي', 9: 'الثالث الإعدادي',
+  10: 'الأول الثانوي', 11: 'الثاني الثانوي', 12: 'الثالث الثانوي',
+}
 
-  // 2. تحديد نوع المصفوفة بشكل صريح لتطابق الـ include
+export default async function GradeSubjectsPage({ params }: GradePageProps) {
+  const { term, grade } = await params
+  const termNumber = term === 'first-term' ? 1 : 2
+  const gradeNumber = parseInt(grade)
+  const gradeName = GRADE_NAMES[gradeNumber] || `الصف ${gradeNumber}`
+
   const subjects = await db.course.findMany({
-    where: {
-      grade: gradeNumber,
-      term: termNumber,
-      isPublished: true,
-    },
-    include: {
-      category: true,
-      chapters: { where: { isPublished: true } },
-    },
+    where: { grade: gradeNumber, term: termNumber, isPublished: true },
+    include: { category: true, chapters: { where: { isPublished: true } } },
     orderBy: { createdAt: 'desc' },
   })
 
-  const getGradeName = (grade: number) => {
-    const grades: { [key: number]: string } = {
-      1: 'الأول الابتدائي',
-      2: 'الثاني الابتدائي',
-      3: 'الثالث الابتدائي',
-      4: 'الرابع الابتدائي',
-      5: 'الخامس الابتدائي',
-      6: 'السادس الابتدائي',
-      7: 'الأول الإعدادي',
-      8: 'الثاني الإعدادي',
-      9: 'الثالث الإعدادي',
-      10: 'الأول الثانوي',
-      11: 'الثاني الثانوي',
-      12: 'الثالث الثانوي',
-    }
-    return grades[grade] || `الصف ${grade}`
-  }
-
   return (
-    <div className="mx-auto max-w-7xl space-y-8 p-6 text-right lg:p-10" dir="rtl">
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-8 md:flex-row md:items-end">
-        <div>
-          <div className="mb-2 flex items-center gap-x-2 text-sm font-bold text-emerald-600">
-            <LayoutDashboard className="h-4 w-4" />
-            <span>تصفح المواد الدراسية</span>
-          </div>
-          <h1 className="text-3xl font-black text-slate-900">
-            مواد <span className="text-emerald-600">{getGradeName(gradeNumber)}</span>
-          </h1>
-          <p className="mt-1 font-medium text-slate-500">
-            {termNumber === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'} • {subjects.length} مادة مضافة
-          </p>
+    <div className="mj-container mj-fade-in" style={{ paddingBottom: 80 }}>
+
+      {/* Page header */}
+      <section style={{ marginTop: 24, textAlign: 'right' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--brand-mint)', fontWeight: 700, fontSize: 14 }}>
+          <Layers size={16} /> تصفح المواد الدراسية
         </div>
-      </div>
+        <h1 style={{ fontSize: 44, fontWeight: 800, margin: '12px 0 8px', color: 'var(--fg-1)', letterSpacing: '-0.01em' }}>
+          مواد <span className="t-arabic-script">الصف {gradeName}</span>
+        </h1>
+        <p style={{ fontSize: 16, color: 'var(--fg-3)', margin: 0 }}>
+          {termNumber === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'} · {subjects.length} مواد متاحة
+        </p>
+      </section>
 
       {subjects.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[3rem] border-2 border-dashed border-slate-200 bg-slate-50 py-24">
-          <div className="mb-4 rounded-full bg-white p-6 shadow-sm">
-            <BookOpen className="h-12 w-12 text-slate-300" />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRadius: 24, border: '2px dashed var(--bg-line)', background: 'var(--bg-2)', padding: '96px 24px', marginTop: 40 }}>
+          <div style={{ marginBottom: 16, borderRadius: '50%', background: 'var(--bg-3)', padding: 24 }}>
+            <BookOpen size={48} color="var(--fg-4)" />
           </div>
-          <h3 className="text-xl font-bold text-slate-800">لا توجد مواد حالياً</h3>
-          <p className="mt-2 text-slate-500">نعمل حالياً على إضافة المحتوى لهذا الصف، انتظرنا قريباً!</p>
+          <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fg-1)' }}>لا توجد مواد حالياً</h3>
+          <p style={{ marginTop: 8, color: 'var(--fg-3)' }}>نعمل حالياً على إضافة المحتوى لهذا الصف، انتظرنا قريباً!</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mj-mat-grid" style={{ marginTop: 40 }}>
           {subjects.map((subject) => (
             <CourseCard
               key={subject.id}
               id={subject.id}
               title={subject.title}
               imageUrl={subject.imageUrl!}
-              // pdfUrl={subject.pdfUrl!}
-              // الآن لن يظهر خطأ هنا لأن TypeScript يعرف بوجود chapters
               chaptersLength={subject.chapters.length}
               price={subject.price!}
               progress={null}
-              // ولن يظهر خطأ هنا لوجود category
               category={subject?.category?.name!}
             />
           ))}
@@ -102,5 +69,3 @@ const GradeSubjectsPage = async ({ params }: GradePageProps) => {
     </div>
   )
 }
-
-export default GradeSubjectsPage

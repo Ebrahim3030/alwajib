@@ -1,26 +1,36 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Tajawal } from 'next/font/google'
 import './globals.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import { ToastProvider } from '@/components/providers/toaster-provider'
 import { ConfettiProvider } from '@/components/providers'
 
-const inter = Inter({ subsets: ['latin'] })
+const tajawal = Tajawal({
+  subsets: ['arabic'],
+  weight: ['300', '400', '500', '700', '800'],
+})
 
 export const metadata: Metadata = {
-  title: 'LMS (Learning Management System)',
-  description: 'LMS (Learning Management System)',
+  title: 'الواجب · منصة المناهج السعودية',
+  description: 'المنصة التعليمية الأولى للوصول إلى أفضل المذكرات والكتب الدراسية لجميع المراحل',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider dynamic afterSignOutUrl="/">
-      <html lang="en">
-        <body className={inter.className}>
+      <html lang="ar" dir="rtl" data-theme="dark">
+        <head>
+          {/* Restore theme from localStorage before first paint */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){try{var t=localStorage.getItem('mj-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+            }}
+          />
+        </head>
+        <body className={tajawal.className}>
           <ConfettiProvider />
-          <ToastProvider />                                                                
+          <ToastProvider />
           {children}
-
         </body>
       </html>
     </ClerkProvider>
