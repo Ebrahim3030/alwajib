@@ -5,12 +5,38 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL") // 👈 أضف هذا السطر
+  directUrl = env("DIRECT_URL")
+}
+
+// ── User roles ─────────────────────────────────────────
+enum Role {
+  STUDENT
+  PENDING_TEACHER
+  TEACHER
+  ADMIN
+}
+
+// ── User (synced from Clerk via webhook) ───────────────
+model User {
+  id        String   @id            // matches Clerk user ID (e.g. "user_abc123")
+  email     String   @unique
+  name      String?
+  imageUrl  String?
+  role      Role     @default(STUDENT)
+
+  courses   Course[]                // ✅ تم الإضافة: ربط الكورسات بمنشئها
+  progress  UserProgress[]
+  purchases Purchase[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Course {
   id          String  @id @default(cuid())
   createdById String
+  creator     User    @relation(fields: [createdById], references: [id]) // ✅ تم الإضافة: ربط بجدول المستخدمين
+  
   title       String
   grade       Int?     
   term        Int?     
@@ -32,7 +58,7 @@ model Course {
 model Category {
   id      String   @id @default(cuid())
   name    String   @unique
-  url   String? @db.Text
+  url     String?  @db.Text
   courses Course[]
 }
 
@@ -61,9 +87,9 @@ model Chapter {
   isPublished Boolean @default(false)
   isFree      Boolean @default(false)
 
-  course      Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId    String
-  muxData     MuxData?
+  course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId     String
+  muxData      MuxData?
   userProgress UserProgress[]
 
   createdAt DateTime @default(now())
@@ -80,23 +106,27 @@ model MuxData {
 }
 
 model UserProgress {
-  id     String @id @default(cuid())
-  userId String
+  id      String @id @default(cuid())
 
-  chapter     Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  chapterId   String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  chapterId String
+
   isCompleted Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([userId, chapterId])
+  @@index([userId])
 }
 
 model Purchase {
-  id     String @id @default(cuid())
-  userId String
+  id      String @id @default(cuid())
 
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   courseId String
 
@@ -104,12 +134,13 @@ model Purchase {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, courseId])
+  @@index([userId])
 }
 
 model StripeCustomer {
   id String @id @default(cuid())
 
-  userid           String @unique
+  userId           String @unique // ✅ تم التصحيح: من userid إلى userId
   stripeCustomerId String @unique
 
   createdAt DateTime @default(now())
