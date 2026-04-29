@@ -426,6 +426,41 @@ html:not([data-theme="light"]) .mj-hero-p { color: #C9D2E3; }
 ::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--bg-line); }
 
+/* ── Calendar + Terms two-column layout ──────────────── */
+.mj-cal-terms-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px;
+}
+
+/* ── Navbar desktop/mobile split ─────────────────────── */
+.mj-nav-desktop { display: flex; }
+.mj-nav-mobile-controls { display: none; align-items: center; gap: 10px; }
+.mj-hamburger {
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--bg-line); background: var(--bg-2); color: var(--fg-2);
+  display: grid; place-items: center; cursor: pointer; transition: all 180ms;
+}
+.mj-hamburger:hover { color: var(--brand-amber); border-color: var(--brand-amber); }
+
+/* Mobile drawer */
+.mj-mobile-drawer {
+  display: flex; flex-direction: column;
+  background: var(--bg-1); border-top: 1px solid var(--bg-line);
+  padding: 8px 0 16px;
+}
+.mj-mobile-nav-link {
+  padding: 14px 24px; font-size: 16px; font-weight: 600;
+  color: var(--fg-2); transition: all 160ms;
+  border-right: 3px solid transparent;
+}
+.mj-mobile-nav-link:hover { color: var(--fg-1); background: var(--bg-2); }
+.mj-mobile-nav-link.active {
+  color: var(--brand-amber);
+  border-right-color: var(--brand-amber);
+  background: rgba(255,200,61,0.06);
+}
+
 /* ── Responsive ──────────────────────────────────────── */
 @media (max-width: 900px) {
   .mj-quick-grid { grid-template-columns: repeat(2, 1fr); }
@@ -440,6 +475,82 @@ html:not([data-theme="light"]) .mj-hero-p { color: #C9D2E3; }
   .mj-ch-title { font-size: 32px; }
   .mj-roadmap-rail { right: 24px; }
   .mj-roadmap-stage { grid-template-columns: 48px 1fr; gap: 16px; }
+  /* Stack calendar above terms on tablet */
+  .mj-cal-terms-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  /* ── Container padding ──────────────────────────────── */
+  .mj-container { padding: 0 16px; }
+
+  /* ── Navbar ─────────────────────────────────────────── */
+  .mj-nav-desktop { display: none; }
+  .mj-nav-mobile-controls { display: flex; }
+
+  /* ── Decorative doodles / arrows — hide on mobile ───── */
+  .mj-deco { display: none !important; }
+  /* Also hide the underline scribble on section titles */
+  .t-arabic-script::after { display: none; }
+
+  /* ── Hero ───────────────────────────────────────────── */
+  .mj-hero { padding: 40px 20px; border-radius: 20px; margin-top: 16px; }
+  .mj-hero-h1 { font-size: 28px; margin: 16px 0 14px; }
+  .mj-hero-p { font-size: 15px; }
+  .mj-hero-cta { flex-direction: column; align-items: stretch; }
+  .mj-hero-cta .mj-btn { justify-content: center; }
+
+  /* ── Quick tiles: 2 col on mobile ───────────────────── */
+  .mj-quick-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .mj-quick-tile { padding: 16px; min-height: 130px; }
+  .mj-qt-label { font-size: 14px; }
+
+  /* ── Calendar + Terms: single column ────────────────── */
+  .mj-cal-terms-grid { grid-template-columns: 1fr; gap: 32px; }
+
+  /* ── Term cards ─────────────────────────────────────── */
+  .mj-term-grid { grid-template-columns: 1fr; gap: 14px; }
+  .mj-term-card { min-height: 200px; padding: 24px 20px; border-radius: 18px; }
+  .mj-tc-title { font-size: 22px; }
+
+  /* ── Stats: 2 col ───────────────────────────────────── */
+  .mj-stat-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .mj-stat-num { font-size: 26px; }
+
+  /* ── Stage / grade cards ────────────────────────────── */
+  .mj-stage-card { padding: 20px 16px; }
+  .mj-stage-title { font-size: 18px; }
+  .mj-grade-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* ── Material cards: 1 col on small screens ─────────── */
+  .mj-mat-grid { grid-template-columns: 1fr; }
+
+  /* ── Course hero ────────────────────────────────────── */
+  .mj-course-hero {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px;
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+  .mj-ch-title { font-size: 26px; }
+
+  /* ── Footer: single column ──────────────────────────── */
+  .mj-footer-grid { grid-template-columns: 1fr; gap: 28px; }
+  .mj-footer { padding: 40px 0 20px; margin-top: 48px; }
+  .mj-footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+
+  /* ── Eyebrow title ──────────────────────────────────── */
+  .mj-eyebrow-title { font-size: 18px; }
+}
+
+@media (max-width: 480px) {
+  /* ── Quick tiles: 2 col still fine, just tighten ─────── */
+  .mj-quick-tile { padding: 14px; }
+  .mj-qt-ic { width: 42px; height: 42px; }
+  /* ── Grade grid: 2 col on very small phones ──────────── */
+  .mj-grade-grid { grid-template-columns: repeat(2, 1fr); }
+  /* ── Hero pill wraps if needed ──────────────────────── */
+  .mj-hero-pill { font-size: 11px; padding: 6px 12px; }
 }
 
 .ql-container { font-size: 16px !important; }

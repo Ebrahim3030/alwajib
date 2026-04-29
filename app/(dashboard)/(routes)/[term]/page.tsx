@@ -54,8 +54,8 @@ export default function TermPage() {
 
       {/* Hero */}
       <section className="mj-course-hero" style={{ marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <img src="/dot-pattern.svg" alt="" style={{ position: 'absolute', top: 20, left: 30, width: 70, opacity: 0.4 }} />
-        <img src="/arrow-doodle-down.svg" alt="" style={{ position: 'absolute', bottom: 20, left: 80, width: 80, opacity: 0.5 }} />
+        <img src="/dot-pattern.svg" alt="" className="mj-deco" style={{ position: 'absolute', top: 20, left: 30, width: 70, opacity: 0.4 }} />
+        {/* <img src="/arrow-doodle-down.svg" alt="" className="mj-deco" style={{ position: 'absolute', bottom: 20, left: 80, width: 80, opacity: 0.5 }} /> */}
         <div>
           <span className="mj-ch-pill"><Layers size={12} /> مكتبة الواجب</span>
           <h1 className="mj-ch-title">{termTitle}</h1>

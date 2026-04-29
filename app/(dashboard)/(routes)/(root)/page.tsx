@@ -26,10 +26,10 @@ export default async function HomePage() {
 
       {/* ── Hero ─────────────────────────────────────────── */}
       <section className="mj-hero">
-        <img src="/dot-pattern.svg" alt="" style={{ position: 'absolute', top: 30, right: 30, width: 80, opacity: 0.5, pointerEvents: 'none' }} />
-        <img src="/dot-pattern.svg" alt="" style={{ position: 'absolute', bottom: 30, left: 30, width: 80, opacity: 0.5, pointerEvents: 'none' }} />
-        <img src="/arrow-doodle-down.svg" alt="" style={{ position: 'absolute', top: 32, left: 40, width: 110, opacity: 0.85, transform: 'rotate(-15deg)', pointerEvents: 'none' }} />
-        <img src="/arrow-doodle-up.svg" alt="" style={{ position: 'absolute', bottom: 40, right: 60, width: 130, opacity: 0.85, transform: 'rotate(20deg)', pointerEvents: 'none' }} />
+        <img src="/dot-pattern.svg" alt="" className="mj-deco" style={{ position: 'absolute', top: 30, right: 30, width: 80, opacity: 0.5, pointerEvents: 'none' }} />
+        <img src="/dot-pattern.svg" alt="" className="mj-deco" style={{ position: 'absolute', bottom: 30, left: 30, width: 80, opacity: 0.5, pointerEvents: 'none' }} />
+        {/* <img src="/arrow-doodle-down.svg" alt="" className="mj-deco" style={{ position: 'absolute', top: 32, left: 40, width: 110, opacity: 0.85, transform: 'rotate(-15deg)', pointerEvents: 'none' }} /> */}
+        {/* <img src="/arrow-doodle-up.svg" alt="" className="mj-deco" style={{ position: 'absolute', bottom: 40, right: 60, width: 130, opacity: 0.85, transform: 'rotate(20deg)', pointerEvents: 'none' }} /> */}
 
         <div className="mj-hero-center">
           <div className="mj-hero-pill">
@@ -76,7 +76,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Calendar + Terms ──────────────────────────────── */}
-      <section style={{ marginTop: 56, display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 24 }}>
+      <section className="mj-cal-terms-grid" style={{ marginTop: 56 }}>
         {/* Left column: calendar + telegram */}
         <div>
           <div className="mj-eyebrow-row">
@@ -135,7 +135,7 @@ export default async function HomePage() {
                 <p className="mj-tc-desc">مقررات ومذكرات النصف الأول بتنظيم يسهل عليك المذاكرة والمراجعة.</p>
               </div>
               <span className="mj-tc-cta">تصفح المقررات <ArrowLeft size={16} /></span>
-              <img src="/arrow-doodle-up.svg" className="mj-tc-doodle" alt="" />
+              {/* <img src="/arrow-doodle-up.svg" className="mj-tc-doodle mj-deco" alt="" /> */}
             </Link>
 
             <Link href="/second-term" className="mj-term-card mj-term-2">
@@ -147,7 +147,7 @@ export default async function HomePage() {
                 <p className="mj-tc-desc">محتوى شامل ومحدّث استعدادًا للاختبارات النهائية لكل الصفوف.</p>
               </div>
               <span className="mj-tc-cta">تصفح المقررات <ArrowLeft size={16} /></span>
-              <img src="/arrow-doodle-down.svg" className="mj-tc-doodle" alt="" />
+              {/* <img src="/arrow-doodle-down.svg" className="mj-tc-doodle mj-deco" alt="" /> */}
             </Link>
           </div>
 
