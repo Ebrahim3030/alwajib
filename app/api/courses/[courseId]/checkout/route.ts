@@ -40,14 +40,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cou
     ]
 
     let stripeCustomer = await db.stripeCustomer.findUnique({
-      where: { userid: user.id },
+      where: { userId: user.id },
       select: { stripeCustomerId: true },
     })
 
     if (!stripeCustomer) {
       const customer = await stripe.customers.create({ email: user.emailAddresses[0].emailAddress })
 
-      stripeCustomer = await db.stripeCustomer.create({ data: { userid: user.id, stripeCustomerId: customer.id } })
+      stripeCustomer = await db.stripeCustomer.create({ data: { userId: user.id, stripeCustomerId: customer.id } })
     }
 
     const session = await stripe.checkout.sessions.create({
