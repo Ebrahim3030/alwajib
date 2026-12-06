@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-health-fitness" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#45122D"/>
+      <stop offset="100%" stop-color="#BE185D"/>
+    </linearGradient>
+    <radialGradient id="glow-health-fitness" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-health-fitness)"/>
+  <rect width="400" height="240" fill="url(#glow-health-fitness)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <path d="M0,38 C-34,16 -46,-10 -28,-28 C-14,-42 0,-28 0,-20 C0,-28 14,-42 28,-28 C46,-10 34,16 0,38 Z" fill="rgba(244,114,182,0.28)" stroke="#FBCFE8" stroke-width="2.5"/>
+        <polyline points="-34,2 -14,2 -6,-14 6,16 14,2 34,2" fill="none" stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+</svg>

@@ -7,8 +7,6 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
 import { Attachment, Course } from '@prisma/client'
-
-import { Button } from '@/components/ui/button'
 import { FileUpload } from '@/components/file-upload'
 
 interface AttachmentFormProps {
@@ -23,20 +21,18 @@ const formSchema = z.object({
 export const AttachmentForm = ({ initialData, courseId }: AttachmentFormProps) => {
   const [isEditing, setIsEditing] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
-
   const toggleEdit = () => setIsEditing((current) => !current)
-
   const router = useRouter()
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       formSchema.parse(values)
       await axios.post(`/api/courses/${courseId}/attachments`, values)
-      toast.success('Course updated')
+      toast.success('تمت إضافة المرفق')
       toggleEdit()
       router.refresh()
     } catch {
-      toast.error('Something went wrong')
+      toast.error('تعذر إضافة المرفق')
     }
   }
 
@@ -44,50 +40,60 @@ export const AttachmentForm = ({ initialData, courseId }: AttachmentFormProps) =
     try {
       setDeletingId(id)
       await axios.delete(`/api/courses/${courseId}/attachments/${id}`)
-      toast.success('Attachment deleted')
+      toast.success('تم حذف المرفق')
       router.refresh()
     } catch {
-      toast.error('Something went wrong')
+      toast.error('تعذر حذف المرفق')
     } finally {
       setDeletingId(null)
     }
   }
 
   return (
-    <div className="mt-6 rounded-md border bg-slate-100 p-4">
-      <div className="flex items-center justify-between font-medium">
-        Course attachments
-        <Button onClick={toggleEdit} variant="ghost">
-          {isEditing && <>Cancel</>}
-          {!isEditing && (
+    <div
+      className="rounded-2xl p-5"
+      style={{ background: 'var(--bg-2)', border: '1px solid var(--bg-line)' }}
+    >
+      <div className="flex items-center justify-between font-bold mb-3" style={{ color: 'var(--fg-1)' }}>
+        <span>مرفقات المادة</span>
+        <button type="button" onClick={toggleEdit} className="mj-btn mj-btn-outline mj-btn-sm">
+          {isEditing ? (
+            'إلغاء'
+          ) : (
             <>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add a file
+              <PlusCircle className="h-3.5 w-3.5" /> إضافة ملف
             </>
           )}
-        </Button>
+        </button>
       </div>
+
       {!isEditing && (
         <>
           {initialData.attachments.length === 0 && (
-            <p className="mt-2 text-sm italic text-slate-500">No attachments yet</p>
+            <p className="text-sm" style={{ color: 'var(--fg-3)' }}>
+              لا توجد مرفقات عامة مضافة
+            </p>
           )}
           {initialData.attachments.length > 0 && (
             <div className="space-y-2">
               {initialData.attachments.map((attachment) => (
                 <div
                   key={attachment.id}
-                  className="flex w-full items-center rounded-md border border-sky-200 bg-sky-100 p-3 text-sky-700"
+                  className="flex w-full items-center justify-between gap-2 rounded-xl p-3"
+                  style={{ background: 'var(--bg-1)', border: '1px solid var(--bg-line)', color: 'var(--fg-1)' }}
                 >
-                  <File className="mr-2 h-4 w-4 flex-shrink-0" />
-                  <p className="line-clamp-1 text-xs">{attachment.name}</p>
-                  {deletingId === attachment.id && (
-                    <div>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    </div>
-                  )}
-                  {deletingId !== attachment.id && (
-                    <button onClick={() => onDelete(attachment.id)} className="ml-auto transition hover:opacity-75">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <File className="h-4 w-4 shrink-0" color="var(--brand-mint)" />
+                    <span className="truncate text-xs font-bold">{attachment.name}</span>
+                  </div>
+                  {deletingId === attachment.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(attachment.id)}
+                      className="p-1 rounded hover:bg-white/10"
+                    >
                       <X className="h-4 w-4" />
                     </button>
                   )}
@@ -97,18 +103,17 @@ export const AttachmentForm = ({ initialData, courseId }: AttachmentFormProps) =
           )}
         </>
       )}
+
       {isEditing && (
         <div>
           <FileUpload
             endpoint="courseAttachment"
             onChange={(url) => {
-              if (url) {
-                onSubmit({ url })
-              }
+              if (url) onSubmit({ url })
             }}
           />
-          <div className="mt-4 text-xs text-muted-foreground">
-            Add anything your students might need to complete the course.
+          <div className="mt-3 text-xs" style={{ color: 'var(--fg-3)' }}>
+            ارفع كتاب المادة أو الخطة الدراسية أو المراجعة الشاملة.
           </div>
         </div>
       )}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-chemistry" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3E1608"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+    <radialGradient id="glow-chemistry" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FB923C" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FB923C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-chemistry)"/>
+  <rect width="400" height="240" fill="url(#glow-chemistry)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <path d="M-14,-44 H14 M-10,-44 V-14 L-36,34 Q-40,42 -30,42 H30 Q40,42 36,34 L10,-14 V-44" fill="rgba(255,255,255,0.12)" stroke="#FED7AA" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M-23,14 L-32,34 Q-34,38 -28,38 H28 Q34,38 32,34 L23,14 Z" fill="#FB923C" opacity="0.75"/>
+        <circle cx="-6" cy="26" r="4" fill="#FEF08A"/>
+        <circle cx="10" cy="20" r="3" fill="#FEF08A"/>
+        <circle cx="2" cy="-2" r="3" fill="#FED7AA"/>
+      </g>
+</svg>

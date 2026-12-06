@@ -25,15 +25,15 @@ export const ChapterActions = ({ disabled, courseId, chapterId, isPublished }: C
 
       if (isPublished) {
         await axios.patch(`/api/courses/${courseId}/chapters/${chapterId}/unpublish`)
-        toast.success('Chapter unpublished')
+        toast.success('تم إلغاء نشر الفصل')
       } else {
         await axios.patch(`/api/courses/${courseId}/chapters/${chapterId}/publish`)
-        toast.success('Chapter published')
+        toast.success('تم نشر الفصل للطلاب')
       }
 
       router.refresh()
     } catch {
-      toast.error('Something went wrong')
+      toast.error('يرجى إضافة وصف أو ملف واحد على الأقل قبل النشر')
     } finally {
       setIsLoading(false)
     }
@@ -42,14 +42,12 @@ export const ChapterActions = ({ disabled, courseId, chapterId, isPublished }: C
   const onDelete = async () => {
     try {
       setIsLoading(true)
-
       await axios.delete(`/api/courses/${courseId}/chapters/${chapterId}`)
-
-      toast.success('Chapter deleted')
+      toast.success('تم حذف الفصل')
       router.refresh()
       router.push(`/teacher/courses/${courseId}`)
     } catch {
-      toast.error('Something went wrong')
+      toast.error('تعذر حذف الفصل')
     } finally {
       setIsLoading(false)
     }
@@ -57,11 +55,16 @@ export const ChapterActions = ({ disabled, courseId, chapterId, isPublished }: C
 
   return (
     <div className="flex items-center gap-x-2">
-      <Button onClick={onClick} disabled={disabled || isLoading} variant="outline" size="sm">
-        {isPublished ? 'Unpublish' : 'Publish'}
-      </Button>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled || isLoading}
+        className={`mj-btn mj-btn-sm ${isPublished ? 'mj-btn-outline' : 'mj-btn-primary'}`}
+      >
+        {isPublished ? 'إلغاء النشر' : 'نشر الفصل للطلاب'}
+      </button>
       <ConfirmModal onConfirm={onDelete}>
-        <Button size="sm" disabled={isLoading}>
+        <Button size="sm" variant="destructive" disabled={isLoading}>
           <Trash className="h-4 w-4" />
         </Button>
       </ConfirmModal>

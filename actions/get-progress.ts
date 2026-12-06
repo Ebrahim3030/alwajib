@@ -6,15 +6,18 @@ export async function getProgress(userId: string, courseId: string): Promise<num
       where: { courseId, isPublished: true },
       select: { id: true },
     })
+
+    if (publishedChapters.length === 0) {
+      return 0
+    }
+
     const publishedChapterIds = publishedChapters.map((chapter) => chapter.id)
 
     const validCompletedChapters = await db.userProgress.count({
       where: { userId, chapterId: { in: publishedChapterIds }, isCompleted: true },
     })
 
-    const progressPercentage = (validCompletedChapters / publishedChapterIds.length) * 100
-
-    return progressPercentage
+    return (validCompletedChapters / publishedChapterIds.length) * 100
   } catch {
     return 0
   }

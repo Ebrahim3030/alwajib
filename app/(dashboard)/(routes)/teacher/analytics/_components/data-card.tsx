@@ -1,22 +1,23 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { formatPrice } from '@/lib/format'
-
 type DataCardProps = {
   value: number
   label: string
-  shouldFormat?: boolean
+  accent?: 'amber' | 'mint' | 'coral'
 }
 
-export default function DataCard({ value, label, shouldFormat }: DataCardProps) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{label}</CardTitle>
-      </CardHeader>
+export default function DataCard({ value, label, accent = 'amber' }: DataCardProps) {
+  const color =
+    accent === 'mint'
+      ? 'var(--brand-mint)'
+      : accent === 'coral'
+        ? 'var(--brand-coral)'
+        : 'var(--brand-amber)'
 
-      <CardContent>
-        <div className="text-2xl font-bold">{shouldFormat ? formatPrice(value) : value}</div>
-      </CardContent>
-    </Card>
+  return (
+    <div className="mj-stat-card">
+      <div className="mj-stat-num" style={{ color }}>
+        {value}
+      </div>
+      <div className="mj-stat-label">{label}</div>
+    </div>
   )
 }

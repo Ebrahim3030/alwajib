@@ -1,24 +1,29 @@
 'use client'
 
-import { CheckCircleIcon, LockIcon, PlayCircleIcon } from 'lucide-react'
+import { CheckCircle2, PlayCircle } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
 type CourseSidebarItemProps = {
   id: string
   label: string
+  position: number
   isCompleted: boolean
   courseId: string
-  isLocked: boolean
 }
 
-export default function CourseSidebarItem({ id, label, isCompleted, courseId, isLocked }: CourseSidebarItemProps) {
+export default function CourseSidebarItem({
+  id,
+  label,
+  position,
+  isCompleted,
+  courseId,
+}: CourseSidebarItemProps) {
   const pathname = usePathname()
   const router = useRouter()
 
-  const Icon = isLocked ? LockIcon : isCompleted ? CheckCircleIcon : PlayCircleIcon
-
-  const isActive = pathname?.includes(id)
+  const Icon = isCompleted ? CheckCircle2 : PlayCircle
+  const isActive = pathname?.includes(`/chapters/${id}`)
 
   const onClick = () => {
     router.push(`/courses/${courseId}/chapters/${id}`)
@@ -29,28 +34,32 @@ export default function CourseSidebarItem({ id, label, isCompleted, courseId, is
       onClick={onClick}
       type="button"
       className={cn(
-        'flex items-center gap-x-2 pl-6 text-sm font-medium text-slate-500 transition-all hover:bg-slate-300/20 hover:text-slate-600',
-        {
-          'bg-slate-200/20 text-slate-700 hover:bg-slate-200/20 hover:text-slate-700': isActive,
-          'text-emerald-700 hover:text-emerald-700': isCompleted,
-          'bg-emerald-200/20 ': isCompleted && isActive,
-        },
+        'flex items-center justify-between gap-x-2 px-5 py-3.5 text-sm font-semibold text-right transition-all border-r-4 border-transparent',
       )}
+      style={{
+        background: isActive
+          ? isCompleted
+            ? 'rgba(47, 203, 142, 0.14)'
+            : 'rgba(255, 200, 61, 0.12)'
+          : 'transparent',
+        borderRightColor: isActive
+          ? isCompleted
+            ? 'var(--brand-mint)'
+            : 'var(--brand-amber)'
+          : 'transparent',
+        color: isCompleted
+          ? 'var(--brand-mint)'
+          : isActive
+            ? 'var(--fg-1)'
+            : 'var(--fg-2)',
+      }}
     >
-      <div className="flex items-center gap-x-2 py-4">
-        <Icon
-          size={22}
-          className={cn('text-slate-500', { 'text-slate-700': isActive, 'text-emerald-700': isCompleted })}
-        />
-        {label}
+      <div className="flex items-center gap-x-3 min-w-0">
+        <Icon size={18} className="shrink-0" />
+        <span className="truncate">
+          {position}. {label}
+        </span>
       </div>
-
-      <div
-        className={cn('ml-auto h-full border-2 border-slate-700 opacity-0 transition-all', {
-          'opacity-100': isActive,
-          'border-emerald-700': isCompleted,
-        })}
-      />
     </button>
   )
 }

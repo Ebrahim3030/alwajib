@@ -21,50 +21,46 @@ interface ChaptersFormProps {
 }
 
 const formSchema = z.object({
-  title: z.string().min(1),
+  title: z.string().min(1, 'يرجى إدخال عنوان الفصل'),
 })
 
 export const ChaptersForm = ({ initialData, courseId }: ChaptersFormProps) => {
   const [isCreating, setIsCreating] = useState(false)
   const [isUpdating, setIsUpdating] = useState(false)
 
-  const toggleCreating = () => {
-    setIsCreating((current) => !current)
-  }
-
+  const toggleCreating = () => setIsCreating((current) => !current)
   const router = useRouter()
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      title: '',
-    },
+    defaultValues: { title: '' },
   })
 
   const { isSubmitting, isValid } = form.formState
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      await axios.post(`/api/courses/${courseId}/chapters`, values)
-      toast.success('Chapter created')
+      const res = await axios.post(`/api/courses/${courseId}/chapters`, values)
+      toast.success('تم إنشاء الفصل بنجاح')
+      form.reset()
       toggleCreating()
       router.refresh()
+      if (res.data?.id) {
+        router.push(`/teacher/courses/${courseId}/chapters/${res.data.id}`)
+      }
     } catch {
-      toast.error('Something went wrong')
+      toast.error('تعذر إنشاء الفصل')
     }
   }
 
   const onReorder = async (updateData: { id: string; position: number }[]) => {
     try {
       setIsUpdating(true)
-
-      await axios.put(`/api/courses/${courseId}/chapters/reorder`, {
-        list: updateData,
-      })
-      toast.success('Chapters reordered')
+      await axios.put(`/api/courses/${courseId}/chapters/reorder`, { list: updateData })
+      toast.success('تم إعادة ترتيب الفصول')
       router.refresh()
     } catch {
-      toast.error('Something went wrong')
+      toast.error('تعذر إعادة الترتيب')
     } finally {
       setIsUpdating(false)
     }
@@ -75,25 +71,30 @@ export const ChaptersForm = ({ initialData, courseId }: ChaptersFormProps) => {
   }
 
   return (
-    <div className="relative mt-6 rounded-md border bg-slate-100 p-4">
+    <div
+      className="relative rounded-2xl p-5"
+      style={{ background: 'var(--bg-2)', border: '1px solid var(--bg-line)' }}
+    >
       {isUpdating && (
-        <div className="rounded-m absolute right-0 top-0 flex h-full w-full items-center justify-center bg-slate-500/20">
-          <Loader2 className="h-6 w-6 animate-spin text-sky-700" />
+        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-black/40">
+          <Loader2 className="h-6 w-6 animate-spin" color="var(--brand-amber)" />
         </div>
       )}
-      <div className="flex items-center justify-between font-medium">
-        Course chapters
-        <Button onClick={toggleCreating} variant="ghost">
+
+      <div className="flex items-center justify-between font-bold mb-3" style={{ color: 'var(--fg-1)' }}>
+        <span>قائمة الفصول ({initialData.chapters.length})</span>
+        <button type="button" onClick={toggleCreating} className="mj-btn mj-btn-primary mj-btn-sm">
           {isCreating ? (
-            <>Cancel</>
+            'إلغاء'
           ) : (
             <>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add a chapter
+              <PlusCircle className="h-4 w-4" />
+              إضافة فصل جديد
             </>
           )}
-        </Button>
+        </button>
       </div>
+
       {isCreating && (
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4">
@@ -103,25 +104,38 @@ export const ChaptersForm = ({ initialData, courseId }: ChaptersFormProps) => {
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Input disabled={isSubmitting} placeholder="e.g. 'Introduction to the course'" {...field} />
+                    <Input
+                      disabled={isSubmitting}
+                      placeholder="مثال: الفصل الأول - القيمة المنزلية"
+                      className="bg-transparent"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <Button disabled={!isValid || isSubmitting} type="submit">
-              Create
+              إنشاء الفصل والانتقال لإضافة الملفات
             </Button>
           </form>
         </Form>
       )}
+
       {!isCreating && (
-        <div className={cn('mt-2 text-sm', !initialData.chapters.length && 'italic text-slate-500')}>
-          {!initialData.chapters.length && 'No chapters'}
+        <div className={cn('mt-3 text-sm', !initialData.chapters.length && 'py-6 text-center')}>
+          {!initialData.chapters.length && (
+            <span style={{ color: 'var(--fg-3)' }}>لا توجد فصول مضافة بعد. اضغط على «إضافة فصل جديد».</span>
+          )}
           <ChaptersList onEdit={onEdit} onReorder={onReorder} items={initialData.chapters || []} />
         </div>
       )}
-      {!isCreating && <p className="mt-4 text-xs text-muted-foreground">Drag and drop to reorder the chapters</p>}
+
+      {!isCreating && initialData.chapters.length > 0 && (
+        <p className="mt-3 text-xs" style={{ color: 'var(--fg-3)' }}>
+          اسحب وأفلت لإعادة ترتيب الفصول، أو اضغط على أيقونة التعديل لإضافة فيديوهات وملفات PDF.
+        </p>
+      )}
     </div>
   )
 }

@@ -1,33 +1,40 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-
   eslint: {
     ignoreDuringBuilds: true,
   },
   typescript: {
     ignoreBuildErrors: true,
   },
-  
   images: {
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'attachment',
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'mj3msi5mki.ufs.sh', // النطاق الخاص بـ UploadThing الخاص بك
+        hostname: 'mj3msi5mki.ufs.sh',
         port: '',
         pathname: '/**',
       },
-      
-      // إذا كنت تستخدم روابط أخرى مستقبلاً يمكنك إضافتها هنا
+      {
+        protocol: 'https',
+        hostname: 'utfs.io',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'img.clerk.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
-  // images: {
-    webpack: (config) => {
-    config.resolve.alias.canvas = false;
-    config.resolve.alias.encoding = false;
-    return config;
-  }
-  //   domains: ['utfs.io'],
-  // },
+  webpack: (config) => {
+    config.resolve.alias.canvas = false
+    config.resolve.alias.encoding = false
+    return config
+  },
 }
 
 module.exports = nextConfig

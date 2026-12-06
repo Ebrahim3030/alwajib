@@ -1,38 +1,33 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server"; // 🔴 سطر جديد: استيراد أداة التوجيه الخاصة بـ Next.js
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+import { NextResponse } from 'next/server'
 
-const isPublicRoute = createRouteMatcher([
-  '/',                     // الصفحة الرئيسية
-  // '/sign-in(.*)',       // معطلة لأنك لا تستخدمها حالياً
-  // '/sign-up(.*)',       // معطلة لأنك لا تستخدمها حالياً
-  '/search',               // صفحة البحث
-  '/first-term(.*)',       // المجلد الديناميكي [term] وما بداخله
-  '/second-term(.*)',      // المجلد الديناميكي [term] وما بداخله
-  '/courses(.*)',          // استعراض تفاصيل الكورسات
-  '/api/webhook(.*)',      // المسارات الخلفية لـ Clerk و Stripe (يشمل /api/webhook/clerk)
-  '/api/uploadthing(.*)',// مسار رفع الملفات
-  '/about',
-  // '/api/courses(.*)'
-]);
+const isProtectedRoute = createRouteMatcher([
+  '/onboarding(.*)',
+  '/profile(.*)',
+  '/teacher(.*)',
+  '/admin(.*)',
+  '/api/profile(.*)',
+  '/api/teacher-applications(.*)',
+  '/api/admin(.*)',
+])
 
-export default clerkMiddleware(async(auth, request) => {
-  // إذا كان المسار محمي (غير موجود في القائمة أعلاه)
-  if (!isPublicRoute(request)) {
-    const { userId } = await auth(); // نفحص إذا كان هناك مستخدم مسجل بالفعل
-
-    // إذا لم يكن هناك مستخدم، نوجهه فوراً للصفحة الرئيسية
+export default clerkMiddleware(async (auth, request) => {
+  if (isProtectedRoute(request)) {
+    const { userId } = await auth()
     if (!userId) {
-      const homeUrl = new URL('/', request.url);
-      return NextResponse.redirect(homeUrl);
+      if (request.nextUrl.pathname.startsWith('/api/')) {
+        return new NextResponse('Unauthorized', { status: 401 })
+      }
+      const signInUrl = new URL('/sign-in', request.url)
+      signInUrl.searchParams.set('redirect_url', request.url)
+      return NextResponse.redirect(signInUrl)
     }
   }
-});
+})
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
     '/(api|trpc)(.*)',
   ],
-};
+}

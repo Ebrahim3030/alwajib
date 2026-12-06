@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-islamic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F3D2E"/>
+      <stop offset="100%" stop-color="#1D7A57"/>
+    </linearGradient>
+    <radialGradient id="glow-islamic" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-islamic)"/>
+  <rect width="400" height="240" fill="url(#glow-islamic)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <polygon points="0,-64 16,-24 58,-24 24,4 36,46 0,22 -36,46 -24,4 -58,-24 -16,-24" fill="none" stroke="#34D399" stroke-width="3" opacity="0.35"/>
+        <rect x="-44" y="-34" width="88" height="68" rx="12" fill="rgba(255,255,255,0.10)" stroke="#A7F3D0" stroke-width="2.5"/>
+        <path d="M0,-34 L0,34 M-44,-8 Q-22,-18 0,-8 Q22,-18 44,-8" fill="none" stroke="#ECFDF5" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M-28,12 H-10 M10,12 H28 M-28,22 H-10 M10,22 H28" stroke="#A7F3D0" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M18,-52 A14,14 0 1,0 32,-38 A10,10 0 1,1 18,-52 Z" fill="#FDE68A"/>
+      </g>
+</svg>

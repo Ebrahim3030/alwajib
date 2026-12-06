@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-research" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#112244"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <radialGradient id="glow-research" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-research)"/>
+  <rect width="400" height="240" fill="url(#glow-research)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <rect x="-44" y="-42" width="66" height="84" rx="10" fill="rgba(255,255,255,0.1)" stroke="#BFDBFE" stroke-width="2.2"/>
+        <line x1="-28" y1="-20" x2="6" y2="-20" stroke="#93C5FD" stroke-width="3" stroke-linecap="round"/>
+        <line x1="-28" y1="-4" x2="2" y2="-4" stroke="#93C5FD" stroke-width="3" stroke-linecap="round"/>
+        <line x1="-28" y1="12" x2="-6" y2="12" stroke="#93C5FD" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="22" cy="14" r="20" fill="rgba(15,23,42,0.75)" stroke="#FDE047" stroke-width="3.5"/>
+        <line x1="36" y1="28" x2="52" y2="44" stroke="#FDE047" stroke-width="5" stroke-linecap="round"/>
+      </g>
+</svg>

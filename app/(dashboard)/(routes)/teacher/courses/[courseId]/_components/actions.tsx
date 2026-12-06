@@ -23,13 +23,12 @@ export default function Actions({ disabled, isPublished, courseId }: ActionsProp
   const onDelete = async () => {
     try {
       setIsLoading(true)
-
       await axios.delete(`/api/courses/${courseId}`)
-      toast.success('Course deleted')
+      toast.success('تم حذف المادة')
       router.refresh()
-      router.push(`/teacher/courses/${courseId}`)
+      router.push('/teacher/courses')
     } catch {
-      toast.error('Something went wrong!')
+      toast.error('تعذر الحذف')
     } finally {
       setIsLoading(false)
     }
@@ -37,17 +36,18 @@ export default function Actions({ disabled, isPublished, courseId }: ActionsProp
 
   const onPublish = async () => {
     try {
+      setIsLoading(true)
       if (isPublished) {
         await axios.patch(`/api/courses/${courseId}/unpublish`)
-        toast.success('Course unpublished!')
+        toast.success('تم إلغاء النشر')
       } else {
         await axios.patch(`/api/courses/${courseId}/publish`)
-        toast.success('Course published!')
+        toast.success('تم نشر المادة بنجاح')
         confetti.onOpen()
       }
       router.refresh()
     } catch {
-      toast.error('Something went wrong')
+      toast.error('تعذر التحديث')
     } finally {
       setIsLoading(false)
     }
@@ -56,7 +56,7 @@ export default function Actions({ disabled, isPublished, courseId }: ActionsProp
   return (
     <div className="flex items-center gap-x-2">
       <Button disabled={disabled || isLoading} variant="outline" size="sm" onClick={onPublish}>
-        {isPublished ? 'Unpublish' : 'Publish'}
+        {isPublished ? 'إلغاء النشر' : 'نشر'}
       </Button>
       <ConfirmModal onConfirm={onDelete}>
         <Button variant="destructive" size="sm" disabled={isLoading}>

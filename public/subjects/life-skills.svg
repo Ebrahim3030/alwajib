@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-life-skills" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2A184D"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <radialGradient id="glow-life-skills" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-life-skills)"/>
+  <rect width="400" height="240" fill="url(#glow-life-skills)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <path d="M0,-44 L48,-6 L48,42 L-48,42 L-48,-6 Z" fill="rgba(255,255,255,0.1)" stroke="#DDD6FE" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M0,26 C-18,14 -24,0 -14,-8 C-6,-14 0,-6 0,-6 C0,-6 6,-14 14,-8 C24,0 18,14 0,26 Z" fill="#F472B6"/>
+      </g>
+</svg>

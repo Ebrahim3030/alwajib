@@ -1,10 +1,8 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
-import Mux from '@mux/mux-node'
 import { db } from '@/lib/db'
-import { isTeacher } from '@/lib/teacher'
-
-const { Video } = new Mux(process.env.MUX_TOKEN_ID!, process.env.MUX_TOKEN_SECRET!)
+import { canManageCourse } from '@/lib/teacher'
+import { getMuxVideoClient } from '@/lib/mux'
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ courseId: string }> }) {
   try {
@@ -12,27 +10,23 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ course
     const { courseId } = await params
     const values = await req.json()
 
-    if (!userId || !isTeacher(userId)) {
+    if (!(await canManageCourse(userId, courseId))) {
       return new NextResponse('Unauthorized', { status: 401 })
     }
 
     const course = await db.course.update({
-      where: {
-        id: courseId,
-        createdById: userId,
-      },
+      where: { id: courseId },
       data: {
-        title: values?.title,
-        description: values?.description,
-        imageUrl: values?.imageUrl,
-        categoryId: values?.categoryId,
-        price: values?.price,
-        attachments: values?.attachments,
+        ...(values?.title !== undefined ? { title: values.title } : {}),
+        ...(values?.description !== undefined ? { description: values.description } : {}),
+        ...(values?.imageUrl !== undefined ? { imageUrl: values.imageUrl } : {}),
+        ...(values?.categoryId !== undefined ? { categoryId: values.categoryId } : {}),
       },
     })
 
     return NextResponse.json(course)
-  } catch {
+  } catch (error) {
+    console.error('[COURSE_PATCH]', error)
     return new NextResponse('Internal Error', { status: 500 })
   }
 }
@@ -42,12 +36,12 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ c
     const { courseId } = await params
     const { userId } = await auth()
 
-    if (!userId || !isTeacher(userId)) {
+    if (!(await canManageCourse(userId, courseId))) {
       return new NextResponse('Unauthorized', { status: 401 })
     }
 
     const course = await db.course.findUnique({
-      where: { id: courseId, createdById: userId },
+      where: { id: courseId },
       include: {
         chapters: { include: { muxData: true } },
       },
@@ -57,17 +51,19 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ c
       return new NextResponse('Not found', { status: 404 })
     }
 
-    /** Removing mux data for all chapters */
-    for (const chapter of course.chapters) {
-      if (chapter.muxData) {
-        await Video.Assets.del(chapter.muxData.assetId)
+    const videoClient = getMuxVideoClient()
+    if (videoClient) {
+      for (const chapter of course.chapters) {
+        if (chapter.muxData) {
+          await videoClient.Assets.del(chapter.muxData.assetId).catch(() => {})
+        }
       }
     }
 
     const deletedCourse = await db.course.delete({ where: { id: courseId } })
-
     return NextResponse.json(deletedCourse)
-  } catch {
+  } catch (error) {
+    console.error('[COURSE_DELETE]', error)
     return new NextResponse('Internal server exception', { status: 500 })
   }
 }

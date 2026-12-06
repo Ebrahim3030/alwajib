@@ -8,7 +8,156 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// ── User roles ─────────────────────────────────────────
+model User {
+  id                  String               @id
+  email               String               @unique
+  name                String?
+  imageUrl            String?
+  role                Role                 @default(STUDENT)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  grade               Int?
+  term                Int?
+  createdChapters     Chapter[]
+  courses             Course[]
+  teacherApplications TeacherApplication[]
+  teacherAssignments  TeacherAssignment[]
+  progress            UserProgress[]
+}
+
+model Course {
+  id                  String               @id @default(cuid())
+  createdById         String
+  title               String
+  grade               Int?
+  term                Int?
+  description         String?
+  imageUrl            String?
+  isPublished         Boolean              @default(false)
+  categoryId          String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  attachments         Attachment[]
+  chapters            Chapter[]
+  category            Category?            @relation(fields: [categoryId], references: [id])
+  creator             User                 @relation(fields: [createdById], references: [id])
+  teacherApplications TeacherApplication[]
+  teacherAssignments  TeacherAssignment[]
+
+  @@index([grade, term])
+}
+
+model TeacherAssignment {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model TeacherApplication {
+  id         String            @id @default(cuid())
+  userId     String
+  courseId   String
+  status     ApplicationStatus @default(PENDING)
+  note       String?
+  adminNote  String?
+  reviewedBy String?
+  reviewedAt DateTime?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  course     Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId, status])
+  @@index([status])
+  @@index([courseId])
+}
+
+model Category {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  url     String?
+  courses Course[]
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  courseId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+}
+
+model Chapter {
+  id           String            @id @default(cuid())
+  title        String
+  description  String?
+  videoUrl     String?
+  pdfUrl       String?
+  position     Int
+  isPublished  Boolean           @default(false)
+  courseId     String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  createdById  String?
+  course       Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  creator      User?             @relation(fields: [createdById], references: [id])
+  resources    ChapterResource[]
+  muxData      MuxData?
+  userProgress UserProgress[]
+
+  @@index([courseId])
+}
+
+model ChapterResource {
+  id          String       @id @default(cuid())
+  title       String
+  url         String
+  type        ResourceType
+  description String?
+  playbackId  String?
+  position    Int          @default(0)
+  chapterId   String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  chapter     Chapter      @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId])
+}
+
+model MuxData {
+  id         String  @id @default(cuid())
+  assetId    String
+  playbackId String?
+  chapterId  String  @unique
+  chapter    Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+}
+
+model UserProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  chapterId   String
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId])
+  @@index([userId])
+}
+
 enum Role {
   STUDENT
   PENDING_TEACHER
@@ -16,133 +165,15 @@ enum Role {
   ADMIN
 }
 
-// ── User (synced from Clerk via webhook) ───────────────
-model User {
-  id        String   @id            // matches Clerk user ID (e.g. "user_abc123")
-  email     String   @unique
-  name      String?
-  imageUrl  String?
-  role      Role     @default(STUDENT)
-
-  courses   Course[]                // ✅ تم الإضافة: ربط الكورسات بمنشئها
-  progress  UserProgress[]
-  purchases Purchase[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
-model Course {
-  id          String  @id @default(cuid())
-  createdById String
-  creator     User    @relation(fields: [createdById], references: [id]) // ✅ تم الإضافة: ربط بجدول المستخدمين
-  
-  title       String
-  grade       Int?     
-  term        Int?     
-  description String?
-  imageUrl    String?
-  price       Float?
-  isPublished Boolean @default(false)
-
-  attachments Attachment[]
-  category    Category?    @relation(fields: [categoryId], references: [id])
-  categoryId  String?
-  chapters    Chapter[]
-  purchases   Purchase[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Category {
-  id      String   @id @default(cuid())
-  name    String   @unique
-  url     String?  @db.Text
-  courses Course[]
-}
-
-model Attachment {
-  id String @id @default(cuid())
-
-  name String
-  url  String
-
-  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([courseId])
-}
-
-model Chapter {
-  id          String  @id @default(cuid())
-  title       String
-  description String?
-  videoUrl    String?
-  pdfUrl      String? // ✅ تم إضافة pdfUrl هنا ليكون خاصاً بالدرس
-  position    Int
-  isPublished Boolean @default(false)
-  isFree      Boolean @default(false)
-
-  course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId     String
-  muxData      MuxData?
-  userProgress UserProgress[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model MuxData {
-  id         String  @id @default(cuid())
-  assetId    String
-  playbackId String?
-
-  chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  chapterId String  @unique
-}
-
-model UserProgress {
-  id      String @id @default(cuid())
-
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
-  chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  chapterId String
-
-  isCompleted Boolean @default(false)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([userId, chapterId])
-  @@index([userId])
-}
-
-model Purchase {
-  id      String @id @default(cuid())
-
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId   String
-  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([userId, courseId])
-  @@index([userId])
-}
-
-model StripeCustomer {
-  id String @id @default(cuid())
-
-  userId           String @unique // ✅ تم التصحيح: من userid إلى userId
-  stripeCustomerId String @unique
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum ResourceType {
+  PDF
+  VIDEO
+  FILE
+  LINK
 }

@@ -5,9 +5,6 @@ import { useEffect, useState } from 'react'
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd'
 import { Grip, Pencil } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-
 interface ChaptersListProps {
   items: Chapter[]
   onReorder: (updateData: { id: string; position: number }[]) => void
@@ -29,20 +26,15 @@ export const ChaptersList = ({ items, onReorder, onEdit }: ChaptersListProps) =>
   const onDragEnd = (result: DropResult) => {
     if (!result.destination) return
 
-    const items = Array.from(chapters)
-    const [reorderedItem] = items.splice(result.source.index, 1)
-    items.splice(result.destination.index, 0, reorderedItem)
+    const reordered = Array.from(chapters)
+    const [reorderedItem] = reordered.splice(result.source.index, 1)
+    reordered.splice(result.destination.index, 0, reorderedItem)
 
-    const startIndex = Math.min(result.source.index, result.destination.index)
-    const endIndex = Math.max(result.source.index, result.destination.index)
+    setChapters(reordered)
 
-    const updatedChapters = items.slice(startIndex, endIndex + 1)
-
-    setChapters(items)
-
-    const bulkUpdateData = updatedChapters.map((chapter) => ({
+    const bulkUpdateData = reordered.map((chapter, idx) => ({
       id: chapter.id,
-      position: items.findIndex((item) => item.id === chapter.id),
+      position: idx + 1,
     }))
 
     onReorder(bulkUpdateData)
@@ -61,32 +53,46 @@ export const ChaptersList = ({ items, onReorder, onEdit }: ChaptersListProps) =>
               <Draggable key={chapter.id} draggableId={chapter.id} index={index}>
                 {(provided) => (
                   <div
-                    className={cn(
-                      'mb-4 flex items-center gap-x-2 rounded-md border border-slate-200 bg-slate-200 text-sm text-slate-700',
-                      chapter.isPublished && 'border-sky-200 bg-sky-100 text-sky-700',
-                    )}
+                    className="mb-3 flex items-center gap-x-3 rounded-xl text-sm font-bold transition-all"
+                    style={{
+                      background: 'var(--bg-1)',
+                      border: `1px solid ${chapter.isPublished ? 'rgba(47,203,142,0.4)' : 'var(--bg-line)'}`,
+                      color: 'var(--fg-1)',
+                    }}
                     ref={provided.innerRef}
                     {...provided.draggableProps}
                   >
                     <div
-                      className={cn(
-                        'rounded-l-md border-r border-r-slate-200 px-2 py-3 transition hover:bg-slate-300',
-                        chapter.isPublished && 'border-r-sky-200 hover:bg-sky-200',
-                      )}
+                      className="px-3 py-3.5 cursor-grab"
+                      style={{ borderLeft: '1px solid var(--bg-line)', color: 'var(--fg-3)' }}
                       {...provided.dragHandleProps}
                     >
-                      <Grip className="h-5 w-5" />
+                      <Grip className="h-4 w-4" />
                     </div>
-                    {chapter.title}
-                    <div className="ml-auto flex items-center gap-x-2 pr-2">
-                      {chapter.isFree && <Badge>Free</Badge>}
-                      <Badge className={cn('bg-slate-500', chapter.isPublished && 'bg-sky-700')}>
-                        {chapter.isPublished ? 'Published' : 'Draft'}
-                      </Badge>
-                      <Pencil
+
+                    <button
+                      type="button"
+                      onClick={() => onEdit(chapter.id)}
+                      className="flex-1 text-right py-3 truncate hover:text-amber-400 transition-colors"
+                    >
+                      {chapter.position}. {chapter.title}
+                    </button>
+
+                    <div className="flex items-center gap-x-2 pl-3">
+                      <span
+                        className={`mj-pill ${chapter.isPublished ? 'mj-pill-mint' : ''}`}
+                        style={{ padding: '3px 10px', fontSize: 11 }}
+                      >
+                        {chapter.isPublished ? 'منشور' : 'مسودة'}
+                      </span>
+                      <button
+                        type="button"
                         onClick={() => onEdit(chapter.id)}
-                        className="h-4 w-4 cursor-pointer transition hover:opacity-75"
-                      />
+                        className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                        title="تعديل الفصل وإضافة الوسائط"
+                      >
+                        <Pencil className="h-4 w-4" color="var(--brand-amber)" />
+                      </button>
                     </div>
                   </div>
                 )}

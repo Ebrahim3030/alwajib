@@ -1,45 +1,33 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { isTeacher } from '@/lib/teacher' // 👈 استدعاء دالة التحقق من المعلم
+import { canManageCourse } from '@/lib/teacher'
 
 type Params = Promise<{ chapterId: string; courseId: string }>
 
 export async function PATCH(req: NextRequest, { params }: { params: Params }) {
   try {
-    // 1. فك المتغيرات
-    const { chapterId, courseId } = await params;
-    
-    // 2. جلب الهوية الحقيقية
-    const { userId } = await auth();
+    const { chapterId, courseId } = await params
+    const { userId } = await auth()
 
-    // 3. جدار الحماية الأول (يجب أن يكون مسجلاً ومعلماً)
-    if (!userId || !isTeacher(userId)) {
+    if (!(await canManageCourse(userId, courseId))) {
       return new NextResponse('Unauthorized', { status: 401 })
     }
 
-    // 4. جدار الحماية الثاني (يجب أن يكون مالك المادة)
-    const ownCourse = await db.course.findUnique({ 
-      where: { 
-        id: courseId, 
-        createdById: userId 
-      } 
+    const chapter = await db.chapter.findUnique({
+      where: { id: chapterId, courseId },
+      include: { resources: true },
     })
-    
-    if (!ownCourse) {
-      return new NextResponse('Unauthorized', { status: 401 })
+
+    if (!chapter) {
+      return new NextResponse('Chapter not found', { status: 404 })
     }
 
-    const chapter = await db.chapter.findUnique({ 
-      where: { id: chapterId, courseId } 
-    })
-    
-    const muxData = await db.muxData.findUnique({ 
-      where: { chapterId } 
-    })
+    const hasContent = Boolean(
+      chapter.description || chapter.resources.length > 0 || chapter.videoUrl || chapter.pdfUrl,
+    )
 
-    // التحقق من اكتمال المتطلبات قبل النشر (المنطق السليم لمنع نشر درس فارغ)
-    if (![chapter, muxData, chapter?.title, chapter?.description, chapter?.videoUrl].every(Boolean)) {
+    if (!chapter.title || !hasContent) {
       return new NextResponse('Missing required fields', { status: 400 })
     }
 
@@ -50,7 +38,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Params }) {
 
     return NextResponse.json(publishedChapter)
   } catch (error) {
-    console.log("[CHAPTER_PUBLISH]", error); // 👈 تسجيل الخطأ للمتابعة
+    console.error('[CHAPTER_PUBLISH]', error)
     return new NextResponse('Internal server error', { status: 500 })
   }
 }

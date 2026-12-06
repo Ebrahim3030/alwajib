@@ -1,17 +1,15 @@
-import { auth } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowRight, Eye, LayoutDashboard, Video } from 'lucide-react'
-
+import { redirect } from 'next/navigation'
+import { ArrowRight, Eye, Files, LayoutDashboard } from 'lucide-react'
 import { db } from '@/lib/db'
+import { getOrCreateCurrentUser } from '@/lib/current-user'
+import { canManageCourse } from '@/lib/teacher'
 import { IconBadge } from '@/components/icon-badge'
 import { Banner } from '@/components/banner'
-
 import { ChapterTitleForm } from './_components/chapter-title-form'
 import { ChapterDescriptionForm } from './_components/chapter-description-form'
-import { ChapterAccessForm } from './_components/chapter-access-form'
-import { ChapterVideoForm } from './_components/chapter-video-form'
 import { ChapterActions } from './_components/chapter-actions'
+import { ChapterResourcesForm } from './_components/chapter-resources-form'
 
 type ChapterIdPageProps = {
   params: Promise<{
@@ -21,113 +19,122 @@ type ChapterIdPageProps = {
 }
 
 export default async function ChapterIdPage({ params }: ChapterIdPageProps) {
-  // 1. فك الـ params
-  const resolvedParams = await params;
-  
-  // 2. جلب هوية المستخدم
-  const { userId } = await auth();
+  const { courseId, chapterId } = await params
+  const user = await getOrCreateCurrentUser()
 
-  // 3. حماية صارمة 🛑: طرد الزوار
-  if (!userId) {
-    return redirect('/');
+  if (!user) {
+    return redirect('/sign-in')
   }
 
-  // 4. جلب بيانات الدرس (الفصل)
+  if (!(await canManageCourse(user.id, courseId))) {
+    return redirect('/teacher/courses')
+  }
+
   const chapter = await db.chapter.findUnique({
     where: {
-      id: resolvedParams.chapterId,
-      courseId: resolvedParams.courseId,
+      id: chapterId,
+      courseId,
     },
     include: {
-      muxData: true,
+      resources: { orderBy: { position: 'asc' } },
+      course: { select: { title: true } },
     },
   })
 
   if (!chapter) {
-    return redirect('/')
+    return redirect(`/teacher/courses/${courseId}`)
   }
 
-  const requiredFields = [chapter.title, chapter.description, chapter.videoUrl]
-
-  const totalFields = requiredFields.length
-  const completedFields = requiredFields.filter(Boolean).length
-
-  const completionText = `(${completedFields}/${totalFields})`
-  const isComplete = requiredFields.every(Boolean)
+  const hasContent = Boolean(
+    chapter.description || chapter.resources.length > 0 || chapter.videoUrl || chapter.pdfUrl,
+  )
+  const isComplete = Boolean(chapter.title && hasContent)
 
   return (
-    <>
+    <div className="space-y-6" dir="rtl">
       {!chapter.isPublished && (
-        <Banner variant="warning" label="هذا الدرس غير منشور. لن يظهر للطلاب في محتويات المادة." />
+        <Banner
+          variant="warning"
+          label="هذا الفصل غير منشور بعد. أضف وصفاً أو ملفاً/فيديو ثم اضغط على «نشر الفصل للطلاب»."
+        />
       )}
-      <div className="p-6" dir="rtl">
-        <div className="flex items-center justify-between">
-          <div className="w-full">
-            <Link
-              href={`/teacher/courses/${resolvedParams.courseId}`}
-              className="mb-6 flex items-center text-sm transition hover:opacity-75"
-            >
-              {/* استخدمت ArrowRight بدلاً من ArrowLeft لتناسب الاتجاه العربي (من اليمين لليسار) */}
-              <ArrowRight className="ml-2 h-4 w-4" />
-              العودة لإعداد المادة
-            </Link>
-            <div className="flex w-full items-center justify-between">
-              <div className="flex flex-col gap-y-2">
-                <h1 className="text-2xl font-medium">إعداد الدرس</h1>
-                <span className="text-sm text-slate-700">أكمل جميع الحقول {completionText}</span>
-              </div>
-              <ChapterActions
-                disabled={!isComplete}
-                courseId={resolvedParams.courseId}
-                chapterId={resolvedParams.chapterId}
-                isPublished={chapter.isPublished}
-              />
-            </div>
-          </div>
+
+      <div
+        className="rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        style={{ background: 'var(--bg-2)', border: '1px solid var(--bg-line)' }}
+      >
+        <div>
+          <Link
+            href={`/teacher/courses/${courseId}`}
+            className="inline-flex items-center gap-1.5 text-xs font-bold mb-2 hover:opacity-80"
+            style={{ color: 'var(--fg-3)' }}
+          >
+            <ArrowRight className="h-4 w-4" />
+            العودة لإعداد {chapter.course.title}
+          </Link>
+          <h1 className="text-2xl font-extrabold" style={{ color: 'var(--fg-1)' }}>
+            إعداد الفصل: {chapter.title}
+          </h1>
+          <p className="text-xs mt-1" style={{ color: 'var(--fg-3)' }}>
+            أضف شرحاً ووسائط متعددة (PDF، فيديو، ملفات أو روابط) ليتمكن الطلاب من تصفحها
+          </p>
         </div>
-        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="space-y-4">
-            <div>
-              <div className="flex items-center gap-x-2 mb-4">
-                <IconBadge icon={LayoutDashboard} />
-                <h2 className="text-xl">تخصيص الدرس</h2>
-              </div>
-              <ChapterTitleForm
-                initialData={chapter}
-                courseId={resolvedParams.courseId}
-                chapterId={resolvedParams.chapterId}
-              />
-              <ChapterDescriptionForm
-                initialData={chapter}
-                courseId={resolvedParams.courseId}
-                chapterId={resolvedParams.chapterId}
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-x-2 mb-4">
-                <IconBadge icon={Eye} />
-                <h2 className="text-xl">إعدادات الوصول</h2>
-              </div>
-              <ChapterAccessForm
-                initialData={chapter}
-                courseId={resolvedParams.courseId}
-                chapterId={resolvedParams.chapterId}
-              />
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center gap-x-2 mb-4">
-              <IconBadge icon={Video} />
-              <h2 className="text-xl">إضافة فيديو الدرس</h2>
-            </div>
-            <ChapterVideoForm
-              initialData={chapter}
-              chapterId={resolvedParams.chapterId}
-              courseId={resolvedParams.courseId}
-            />
-          </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {chapter.isPublished && (
+            <Link
+              href={`/courses/${courseId}/chapters/${chapterId}`}
+              className="mj-btn mj-btn-outline mj-btn-sm"
+            >
+              <Eye size={14} /> معاينة
+            </Link>
+          )}
+          <ChapterActions
+            disabled={!isComplete}
+            courseId={courseId}
+            chapterId={chapterId}
+            isPublished={chapter.isPublished}
+          />
         </div>
       </div>
-    </>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="space-y-5">
+          <div className="flex items-center gap-x-2">
+            <IconBadge icon={LayoutDashboard} />
+            <h2 className="text-lg font-extrabold" style={{ color: 'var(--fg-1)' }}>
+              بيانات الفصل
+            </h2>
+          </div>
+
+          <ChapterTitleForm
+            initialData={chapter}
+            courseId={courseId}
+            chapterId={chapterId}
+          />
+
+          <ChapterDescriptionForm
+            initialData={chapter}
+            courseId={courseId}
+            chapterId={chapterId}
+          />
+        </div>
+
+        <div className="space-y-5">
+          <div className="flex items-center gap-x-2">
+            <IconBadge icon={Files} />
+            <h2 className="text-lg font-extrabold" style={{ color: 'var(--fg-1)' }}>
+              ملفات PDF والفيديوهات والمرفقات
+            </h2>
+          </div>
+
+          <ChapterResourcesForm
+            courseId={courseId}
+            chapterId={chapterId}
+            initialResources={chapter.resources}
+          />
+        </div>
+      </div>
+    </div>
   )
 }

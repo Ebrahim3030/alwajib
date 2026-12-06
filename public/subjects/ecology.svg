@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-ecology" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A3122"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+    <radialGradient id="glow-ecology" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4ADE80" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-ecology)"/>
+  <rect width="400" height="240" fill="url(#glow-ecology)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <path d="M-38,24 C-38,-22 6,-44 42,-40 C42,6 16,38 -24,34" fill="rgba(74,222,128,0.22)" stroke="#86EFAC" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M-38,38 Q-6,12 24,-20" fill="none" stroke="#BBF7D0" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="-18" cy="-18" r="10" fill="#FDE047" opacity="0.85"/>
+      </g>
+</svg>

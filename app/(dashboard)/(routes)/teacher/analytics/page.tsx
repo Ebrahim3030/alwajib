@@ -1,26 +1,34 @@
-import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import DataCard from './_components/data-card'
 import Chart from './_components/chart'
 import { getAnalytics } from '@/actions/get-analytics'
+import { getOrCreateCurrentUser } from '@/lib/current-user'
 
-export default async function Analytics() {
-  // 1. جلب هوية المستخدم
-  const { userId } = await auth();
+export default async function AnalyticsPage() {
+  const user = await getOrCreateCurrentUser()
 
-  // 2. حماية صارمة 🛑: هذه بيانات أرباح، نمنع أي زائر من الدخول!
-  if (!userId) {
-    return redirect('/');
+  if (!user) {
+    return redirect('/sign-in')
   }
 
-  // 3. نجلب الإحصائيات بأمان لأننا تأكدنا أن المستخدم مسجل
-  const { data, totalRevenue, totalSales } = await getAnalytics(userId)
+  const { data, totalCourses, publishedChapters, totalResources, totalCompletions } = await getAnalytics(user.id)
 
   return (
-    <div className="p-6" dir="rtl">
-      <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <DataCard label="إجمالي الأرباح" value={totalRevenue} shouldFormat />
-        <DataCard label="إجمالي المبيعات" value={totalSales} />
+    <div className="space-y-6" dir="rtl">
+      <div>
+        <h1 className="text-2xl font-extrabold" style={{ color: 'var(--fg-1)' }}>
+          إحصائيات المعلم
+        </h1>
+        <p className="text-sm mt-1" style={{ color: 'var(--fg-3)' }}>
+          ملخص المواد المسندة لك وتفاعل الطلاب مع الفصول المنشورة
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <DataCard label="المواد المسندة" value={totalCourses} accent="amber" />
+        <DataCard label="الفصول المنشورة" value={publishedChapters} accent="mint" />
+        <DataCard label="الملفات والفيديوهات" value={totalResources} accent="coral" />
+        <DataCard label="إتمامات الطلاب" value={totalCompletions} accent="mint" />
       </div>
 
       <Chart data={data} />

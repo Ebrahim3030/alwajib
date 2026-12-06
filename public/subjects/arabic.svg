@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-arabic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#152C5B"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <radialGradient id="glow-arabic" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-arabic)"/>
+  <rect width="400" height="240" fill="url(#glow-arabic)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <circle cx="0" cy="0" r="64" fill="rgba(255,255,255,0.08)" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 6"/>
+        <rect x="-48" y="-42" width="96" height="84" rx="18" fill="rgba(15,23,42,0.45)" stroke="#60A5FA" stroke-width="2.5"/>
+        <text x="0" y="14" text-anchor="middle" fill="#FFFFFF" font-size="56" font-weight="800" font-family="Tajawal, Arial, sans-serif">ض</text>
+        <path d="M-32,30 Q0,42 32,30" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+      </g>
+</svg>

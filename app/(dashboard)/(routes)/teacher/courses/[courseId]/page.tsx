@@ -1,132 +1,120 @@
-import { auth } from '@clerk/nextjs/server'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { CircleDollarSign, File, LayoutDashboard, ListChecks } from 'lucide-react'
-
+import { ArrowRight, Eye, File, LayoutDashboard, ListChecks } from 'lucide-react'
 import { db } from '@/lib/db'
+import { getOrCreateCurrentUser } from '@/lib/current-user'
+import { canManageCourse } from '@/lib/teacher'
+import { getGradeLabel, getTermLabel } from '@/lib/curriculum'
 import { IconBadge } from '@/components/icon-badge'
-import { TitleForm } from './_components/title-form'
 import { DescriptionForm } from './_components/description-form'
-import { ImageForm } from './_components/image-form'
-import CategoryForm from './_components/category-form'
-import { PriceForm } from './_components/price-form'
 import { AttachmentForm } from './_components/attachment-form'
 import { ChaptersForm } from './_components/chapters-form'
 import { Banner } from '@/components/banner'
-import Actions from './_components/actions'
 
 type CourseIdPageProps = {
-  params: Promise<{
-    courseId: string
-  }>
+  params: Promise<{ courseId: string }>
 }
 
 export default async function CourseIdPage({ params }: CourseIdPageProps) {
-  // 1. فك الـ params
-  const resolvedParams = await params;
-  
-  // 2. جلب هوية المستخدم بشكل ديناميكي
-  const { userId } = await auth();
+  const { courseId } = await params
+  const user = await getOrCreateCurrentUser()
 
-  // 3. حماية صارمة 🛑: طرد الزوار وأي شخص غير مسجل
-  if (!userId) {
-    return redirect('/');
+  if (!user) {
+    return redirect('/sign-in')
   }
 
-  // 4. جلب المادة والتأكد من أن من يحاول تعديلها هو "نفسه" من قام بإنشائها
+  if (!(await canManageCourse(user.id, courseId))) {
+    return redirect('/teacher/courses')
+  }
+
   const course = await db.course.findUnique({
-    where: { 
-      id: resolvedParams.courseId, 
-      createdById: userId // أمان إضافي: لا يستطيع معلم آخر تعديل مادتك
-    },
-    include: { 
-      attachments: { orderBy: { createdAt: 'desc' } }, 
-      chapters: { orderBy: { position: 'asc' } } 
+    where: { id: courseId },
+    include: {
+      category: true,
+      attachments: { orderBy: { createdAt: 'desc' } },
+      chapters: { orderBy: { position: 'asc' } },
     },
   })
 
-  // إذا لم يجد المادة (أو كان يحاول تعديل مادة ليست له)، اطرده للرئيسية
   if (!course) {
-    return redirect('/')
+    return redirect('/teacher/courses')
   }
-
-  const categories = await db.category.findMany({
-    orderBy: {
-      name: 'asc',
-    },
-  })
-
-  const requiredFields = [
-    course.title,
-    course.description,
-    course.imageUrl,
-    course.price,
-    course.categoryId,
-    course.chapters.some((chapter: { isPublished: any }) => chapter.isPublished),
-  ]
-
-  const totalFields = requiredFields.length
-  const completedFields = requiredFields.filter(Boolean).length
-
-  const completionText = `(${completedFields}/${totalFields})`
-
-  const isComplete = requiredFields.every(Boolean)
 
   return (
-    <>
+    <div className="space-y-6" dir="rtl">
       {!course.isPublished && (
-        <Banner label="هذه المادة غير منشورة. لن تظهر للطلاب في صفحة البحث." />
+        <Banner label="هذه المادة غير منشورة حالياً." />
       )}
-      <div className="p-6" dir="rtl">
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col gap-y-2">
-            <h1 className="text-2xl font-medium">إعداد المادة</h1>
-            <span className="text-sm text-slate-700">أكمل جميع الحقول {completionText}</span>
-          </div>
-          <Actions disabled={!isComplete} courseId={resolvedParams.courseId} isPublished={course.isPublished} />
-        </div>
-        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div>
-            <div className="flex items-center gap-x-2 mb-4">
-              <IconBadge icon={LayoutDashboard} />
-              <h2 className="text-xl">تخصيص المادة</h2>
-            </div>
-            <TitleForm initialData={course} courseId={course.id} />
-            <DescriptionForm initialData={course} courseId={course.id} />
-            <ImageForm initialData={course} courseId={course.id} />
-            <CategoryForm
-              initialData={course}
-              courseId={course.id}
-              options={categories.map((category: { name: string; id: string }) => ({
-                label: category.name,
-                value: category.id,
-              }))}
+
+      {/* Top Header */}
+      <div
+        className="rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        style={{ background: 'var(--bg-2)', border: '1px solid var(--bg-line)' }}
+      >
+        <div className="flex items-center gap-4">
+          {course.imageUrl && (
+            <img
+              src={course.imageUrl}
+              alt={course.title}
+              className="w-20 h-14 rounded-xl object-cover shrink-0"
             />
+          )}
+          <div>
+            <Link
+              href="/teacher/courses"
+              className="inline-flex items-center gap-1 text-xs font-bold mb-1 hover:opacity-80"
+              style={{ color: 'var(--fg-3)' }}
+            >
+              <ArrowRight size={14} /> العودة لموادك
+            </Link>
+            <h1 className="text-2xl font-extrabold" style={{ color: 'var(--fg-1)' }}>
+              {course.title}
+            </h1>
+            <p className="text-xs mt-1" style={{ color: 'var(--fg-3)' }}>
+              {getGradeLabel(course.grade)} · {getTermLabel(course.term)} · {course.chapters.length} فصل
+            </p>
           </div>
-          <div className="space-y-6">
-            <div>
-              <div className="flex items-center gap-x-2 mb-4">
-                <IconBadge icon={ListChecks} />
-                <h2 className="text-xl">فصول المادة (الدروس)</h2>
-              </div>
-              <ChaptersForm initialData={course} courseId={course.id} />
+        </div>
+
+        <Link href={`/courses/${course.id}`} className="mj-btn mj-btn-outline mj-btn-sm shrink-0">
+          <Eye size={15} /> معاينة صفحة المادة للطلاب
+        </Link>
+      </div>
+
+      {/* Main Grid: Chapters + Description & Attachments */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div>
+          <div className="flex items-center gap-x-2 mb-3">
+            <IconBadge icon={ListChecks} />
+            <h2 className="text-lg font-extrabold" style={{ color: 'var(--fg-1)' }}>
+              فصول المادة (أضف فصلاً ثم انقر لتعديله وإضافة الوسائط)
+            </h2>
+          </div>
+          <ChaptersForm initialData={course} courseId={course.id} />
+        </div>
+
+        <div className="space-y-6">
+          <div>
+            <div className="flex items-center gap-x-2 mb-3">
+              <IconBadge icon={LayoutDashboard} />
+              <h2 className="text-lg font-extrabold" style={{ color: 'var(--fg-1)' }}>
+                نبذة عن المادة
+              </h2>
             </div>
-            <div>
-              <div className="flex items-center gap-x-2 mb-4">
-                <IconBadge icon={CircleDollarSign} />
-                <h2 className="text-xl">تسعير المادة</h2>
-              </div>
-              <PriceForm initialData={course} courseId={course.id} />
+            <DescriptionForm initialData={course} courseId={course.id} />
+          </div>
+
+          <div>
+            <div className="flex items-center gap-x-2 mb-3">
+              <IconBadge icon={File} />
+              <h2 className="text-lg font-extrabold" style={{ color: 'var(--fg-1)' }}>
+                المرفقات العامة للمادة
+              </h2>
             </div>
-            <div>
-              <div className="flex items-center gap-x-2 mb-4">
-                <IconBadge icon={File} />
-                <h2 className="text-xl">المرفقات والمصادر</h2>
-              </div>
-              <AttachmentForm initialData={course} courseId={course.id} />
-            </div>
+            <AttachmentForm initialData={course} courseId={course.id} />
           </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }

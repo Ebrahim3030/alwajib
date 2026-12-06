@@ -129,15 +129,7 @@ img { max-width: 100%; display: block; }
   font-family: var(--font-arabic);
   font-weight: 800;
   color: var(--brand-amber);
-  position: relative;
   display: inline-block;
-}
-.t-arabic-script::after {
-  content: "";
-  position: absolute;
-  left: -4%; right: -4%; bottom: -12px; height: 14px;
-  background: url('/scribble.svg') no-repeat center/100% 100%;
-  pointer-events: none;
 }
 
 /* ── Buttons ─────────────────────────────────────────── */
@@ -367,8 +359,6 @@ html:not([data-theme="light"]) .mj-hero-p { color: #C9D2E3; }
 .mj-mat-title { font-size: 18px; font-weight: 800; color: var(--fg-1); }
 .mj-mat-meta { font-size: 12px; color: var(--fg-3); }
 .mj-mat-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--bg-line); }
-.mj-mat-price { font-size: 16px; font-weight: 800; color: var(--brand-amber); font-family: var(--font-arabic); }
-.mj-mat-price.free { color: var(--brand-mint); }
 
 /* ── Course / Roadmap ────────────────────────────────── */
 .mj-course-hero { background: linear-gradient(135deg, #14213D 0%, #1B2A4A 100%); border: 1px solid var(--bg-line); border-radius: 28px; padding: 40px 48px; position: relative; overflow: hidden; color: #fff; }
@@ -489,8 +479,6 @@ html:not([data-theme="light"]) .mj-hero-p { color: #C9D2E3; }
 
   /* ── Decorative doodles / arrows — hide on mobile ───── */
   .mj-deco { display: none !important; }
-  /* Also hide the underline scribble on section titles */
-  .t-arabic-script::after { display: none; }
 
   /* ── Hero ───────────────────────────────────────────── */
   .mj-hero { padding: 40px 20px; border-radius: 20px; margin-top: 16px; }

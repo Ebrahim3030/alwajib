@@ -1,59 +1,83 @@
-import { Attachment, Chapter } from '@prisma/client'
 import { db } from '@/lib/db'
 
 type GetChapterArgs = {
-  userId: string
+  userId: string | null
   courseId: string
   chapterId: string
 }
 
 export async function getChapter({ userId, courseId, chapterId }: GetChapterArgs) {
   try {
-    const purchase = await db.purchase.findUnique({ where: { userId_courseId: { userId, courseId } } })
-    const course = await db.course.findUnique({ where: { id: courseId, isPublished: true }, select: { price: true } })
-    const chapter = await db.chapter.findUnique({ where: { id: chapterId, isPublished: true } })
+    const course = await db.course.findUnique({
+      where: { id: courseId, isPublished: true },
+      select: {
+        id: true,
+        title: true,
+        grade: true,
+        term: true,
+        imageUrl: true,
+        category: { select: { name: true } },
+      },
+    })
+
+    const chapter = await db.chapter.findUnique({
+      where: { id: chapterId, courseId, isPublished: true },
+      include: {
+        muxData: true,
+        resources: {
+          orderBy: { position: 'asc' },
+        },
+      },
+    })
 
     if (!chapter || !course) {
-      throw new Error('Chapter or course not found!')
+      return {
+        chapter: null,
+        course: null,
+        attachments: [],
+        nextChapter: null,
+        prevChapter: null,
+        userProgress: null,
+      }
     }
 
-    let muxData = null
-    let attachments: Attachment[] = []
-    let nextChapter: Chapter | null = null
-
-    if (purchase) {
-      attachments = await db.attachment.findMany({ where: { courseId } })
-    }
-
-    if (chapter.isFree || purchase) {
-      muxData = await db.muxData.findUnique({ where: { chapterId } })
-
-      nextChapter = await db.chapter.findFirst({
+    const [attachments, nextChapter, prevChapter, userProgress] = await Promise.all([
+      db.attachment.findMany({
+        where: { courseId },
+        orderBy: { createdAt: 'desc' },
+      }),
+      db.chapter.findFirst({
         where: { courseId, isPublished: true, position: { gt: chapter.position } },
         orderBy: { position: 'asc' },
-      })
-    }
-
-    const userProgress = await db.userProgress.findUnique({ where: { userId_chapterId: { userId, chapterId } } })
+      }),
+      db.chapter.findFirst({
+        where: { courseId, isPublished: true, position: { lt: chapter.position } },
+        orderBy: { position: 'desc' },
+      }),
+      userId
+        ? db.userProgress.findUnique({
+            where: { userId_chapterId: { userId, chapterId } },
+          })
+        : Promise.resolve(null),
+    ])
 
     return {
       chapter,
       course,
-      muxData,
       attachments,
       nextChapter,
+      prevChapter,
       userProgress,
-      purchase,
     }
-  } catch {
+  } catch (error) {
+    console.error('[GET_CHAPTER_ERROR]', error)
     return {
       chapter: null,
       course: null,
-      muxData: null,
-      attachments: null,
+      attachments: [],
       nextChapter: null,
+      prevChapter: null,
       userProgress: null,
-      purchase: null,
     }
   }
 }

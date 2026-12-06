@@ -1,12 +1,10 @@
 'use client'
 
 import axios from 'axios'
-import { CheckCircle, XCircle } from 'lucide-react'
+import { CheckCircle2, RotateCcw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-
-import { Button } from '@/components/ui/button'
 import { useConfettiStore } from '@/hooks/use-confetti'
 
 interface CourseProgressButtonProps {
@@ -38,31 +36,28 @@ export const CourseProgressButton = ({
         confetti.onOpen()
       }
 
+      toast.success(isCompleted ? 'تم إلغاء تحديد الإكمال' : 'أحسنت! تم تسجيل إتمام الفصل')
+      router.refresh()
+
       if (!isCompleted && nextChapterId) {
         router.push(`/courses/${courseId}/chapters/${nextChapterId}`)
       }
-
-      toast.success('Progress updated')
-      router.refresh()
     } catch {
-      toast.error('Something went wrong')
+      toast.error('حدث خطأ أثناء تحديث التقدم')
     } finally {
       setIsLoading(false)
     }
   }
 
-  const Icon = isCompleted ? XCircle : CheckCircle
-
   return (
-    <Button
+    <button
       onClick={onClick}
       disabled={isLoading}
       type="button"
-      variant={isCompleted ? 'outline' : 'success'}
-      className="w-full md:w-auto"
+      className={`mj-btn ${isCompleted ? 'mj-btn-outline' : 'mj-btn-primary'}`}
     >
-      {isCompleted ? 'Not completed' : 'Mark as complete'}
-      <Icon className="ml-2 h-4 w-4" />
-    </Button>
+      {isCompleted ? <RotateCcw size={16} /> : <CheckCircle2 size={16} />}
+      <span>{isCompleted ? 'تمت المذاكرة (إلغاء)' : 'تحديد الفصل كمكتمل'}</span>
+    </button>
   )
 }

@@ -1,31 +1,69 @@
-import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { isTeacher } from '@/lib/teacher'
+import { getOrCreateCurrentUser } from '@/lib/current-user'
+import { isTeacherUser } from '@/lib/teacher'
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const gradeParam = searchParams.get('grade')
+    const termParam = searchParams.get('term')
+
+    const grade = gradeParam ? parseInt(gradeParam, 10) : undefined
+    const term = termParam ? parseInt(termParam, 10) : undefined
+
+    const courses = await db.course.findMany({
+      where: {
+        isPublished: true,
+        ...(grade && !Number.isNaN(grade) ? { grade } : {}),
+        ...(term && !Number.isNaN(term) ? { term } : {}),
+      },
+      include: {
+        category: true,
+        _count: {
+          select: { chapters: true },
+        },
+      },
+      orderBy: [{ grade: 'asc' }, { term: 'asc' }, { title: 'asc' }],
+    })
+
+    return NextResponse.json(courses)
+  } catch (error) {
+    console.error('[COURSES_GET]', error)
+    return new NextResponse('Internal Server Error', { status: 500 })
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. جلب هوية المستخدم الذي أرسل الطلب
-    const { userId } = await auth();
-    const { title } = await request.json();
-
-    // 2. حماية مزدوجة 🛑: يجب أن يكون مسجلاً الدخول + يجب أن يكون حساب "معلم"
-    if (!userId || !isTeacher(userId)) {
-      return new NextResponse('Unauthorized', { status: 401 });
+    const user = await getOrCreateCurrentUser()
+    if (!user || !(await isTeacherUser(user.id))) {
+      return new NextResponse('Unauthorized', { status: 401 })
     }
 
-    // 3. إنشاء المادة في قاعدة البيانات
+    const { title, grade, term, description, imageUrl, categoryId } = await request.json()
+    if (!title || typeof title !== 'string') {
+      return new NextResponse('Title is required', { status: 400 })
+    }
+
     const course = await db.course.create({
       data: {
         title,
-        createdById: userId,
+        grade: grade ? Number(grade) : user.grade,
+        term: term ? Number(term) : user.term ?? 1,
+        description: description ?? null,
+        imageUrl: imageUrl ?? '/subjects/arabic.svg',
+        categoryId: categoryId ?? null,
+        createdById: user.id,
+        teacherAssignments: {
+          create: { userId: user.id },
+        },
       },
-    });
+    })
 
-    return NextResponse.json(course);
+    return NextResponse.json(course)
   } catch (error) {
-    // من الجيد دائماً طباعة الخطأ في الـ API لتسهيل اكتشاف المشاكل لاحقاً
-    // console.log("[COURSES_POST]", error); 
-    return new NextResponse('Internal Server Error', { status: 500 });
+    console.error('[COURSES_POST]', error)
+    return new NextResponse('Internal Server Error', { status: 500 })
   }
 }

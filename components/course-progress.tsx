@@ -8,8 +8,8 @@ interface CourseProgressProps {
 }
 
 const colorByVariant = {
-  default: 'text-sky-700',
-  success: 'text-emerald-700',
+  default: 'text-amber-400',
+  success: 'text-emerald-400',
 }
 
 const sizeByVariant = {
@@ -23,12 +23,12 @@ export const CourseProgress = ({ value, variant, size }: CourseProgressProps) =>
       <Progress className="h-2" value={value} variant={variant} />
       <p
         className={cn(
-          'mt-2 font-medium text-sky-700',
+          'mt-2 font-bold',
           colorByVariant[variant || 'default'],
           sizeByVariant[size || 'default'],
         )}
       >
-        {Math.round(value)}% Complete
+        تم إنجاز {Math.round(value)}%
       </p>
     </div>
   )

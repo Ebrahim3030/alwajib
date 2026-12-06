@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-geography" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A2E47"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <radialGradient id="glow-geography" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-geography)"/>
+  <rect width="400" height="240" fill="url(#glow-geography)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <circle cx="0" cy="0" r="46" fill="rgba(255,255,255,0.08)" stroke="#7DD3FC" stroke-width="2.5"/>
+        <polygon points="0,-32 10,-6 32,0 10,6 0,32 -10,6 -32,0 -10,-6" fill="none" stroke="#E0F2FE" stroke-width="2.2"/>
+        <polygon points="0,-32 8,0 0,6 -8,0" fill="#FDE047"/>
+        <polygon points="0,32 8,0 0,-6 -8,0" fill="#38BDF8"/>
+      </g>
+</svg>

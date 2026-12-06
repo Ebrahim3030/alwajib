@@ -8,28 +8,23 @@ import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
-
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
 interface ChapterTitleFormProps {
-  initialData: {
-    title: string
-  }
+  initialData: { title: string }
   courseId: string
   chapterId: string
 }
 
 const formSchema = z.object({
-  title: z.string().min(1),
+  title: z.string().min(1, 'يرجى إدخال عنوان الفصل'),
 })
 
 export const ChapterTitleForm = ({ initialData, courseId, chapterId }: ChapterTitleFormProps) => {
   const [isEditing, setIsEditing] = useState(false)
-
   const toggleEdit = () => setIsEditing((current) => !current)
-
   const router = useRouter()
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -42,30 +37,38 @@ export const ChapterTitleForm = ({ initialData, courseId, chapterId }: ChapterTi
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       await axios.patch(`/api/courses/${courseId}/chapters/${chapterId}`, values)
-      toast.success('Chapter updated')
+      toast.success('تم تحديث عنوان الفصل')
       toggleEdit()
       router.refresh()
     } catch {
-      toast.error('Something went wrong')
+      toast.error('تعذر تحديث العنوان')
     }
   }
 
   return (
-    <div className="mt-6 rounded-md border bg-slate-100 p-4">
-      <div className="flex items-center justify-between font-medium">
-        Chapter title
-        <Button onClick={toggleEdit} variant="ghost">
+    <div
+      className="rounded-2xl p-5"
+      style={{ background: 'var(--bg-2)', border: '1px solid var(--bg-line)' }}
+    >
+      <div className="flex items-center justify-between font-bold" style={{ color: 'var(--fg-1)' }}>
+        <span>عنوان الفصل</span>
+        <button type="button" onClick={toggleEdit} className="mj-btn mj-btn-outline mj-btn-sm">
           {isEditing ? (
-            <>Cancel</>
+            'إلغاء'
           ) : (
             <>
-              <Pencil className="mr-2 h-4 w-4" />
-              Edit title
+              <Pencil className="h-3.5 w-3.5" /> تعديل
             </>
           )}
-        </Button>
+        </button>
       </div>
-      {!isEditing && <p className="mt-2 text-sm">{initialData.title}</p>}
+
+      {!isEditing && (
+        <p className="mt-3 text-sm font-semibold" style={{ color: 'var(--fg-2)' }}>
+          {initialData.title}
+        </p>
+      )}
+
       {isEditing && (
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4">
@@ -75,17 +78,15 @@ export const ChapterTitleForm = ({ initialData, courseId, chapterId }: ChapterTi
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Input disabled={isSubmitting} placeholder="e.g. 'Introduction to the course'" {...field} />
+                    <Input disabled={isSubmitting} placeholder="مثال: الدرس الأول" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="flex items-center gap-x-2">
-              <Button disabled={!isValid || isSubmitting} type="submit">
-                Save
-              </Button>
-            </div>
+            <Button disabled={!isValid || isSubmitting} type="submit">
+              حفظ
+            </Button>
           </form>
         </Form>
       )}

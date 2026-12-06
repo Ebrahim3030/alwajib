@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-social" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#47151A"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <radialGradient id="glow-social" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FCA5A5" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FCA5A5" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-social)"/>
+  <rect width="400" height="240" fill="url(#glow-social)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <circle cx="0" cy="0" r="48" fill="rgba(255,255,255,0.1)" stroke="#FCA5A5" stroke-width="2.5"/>
+        <ellipse cx="0" cy="0" rx="22" ry="48" fill="none" stroke="#FECACA" stroke-width="2"/>
+        <line x1="-48" y1="0" x2="48" y2="0" stroke="#FECACA" stroke-width="2"/>
+        <path d="M-40,-22 H40 M-40,22 H40" stroke="rgba(254,202,202,0.55)" stroke-width="1.8"/>
+        <circle cx="18" cy="-14" r="5" fill="#FBBF24"/>
+      </g>
+</svg>

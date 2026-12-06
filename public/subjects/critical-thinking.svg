@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-critical-thinking" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B2806"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <radialGradient id="glow-critical-thinking" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg-critical-thinking)"/>
+  <rect width="400" height="240" fill="url(#glow-critical-thinking)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="28" cy="28" r="2"/><circle cx="48" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="28" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="68" cy="48" r="2"/>
+    <circle cx="332" cy="192" r="2"/><circle cx="352" cy="192" r="2"/><circle cx="372" cy="192" r="2"/>
+    <circle cx="332" cy="212" r="2"/><circle cx="352" cy="212" r="2"/><circle cx="372" cy="212" r="2"/>
+  </g>
+  
+      <g transform="translate(200,120)">
+        <path d="M-24,-10 A26,26 0 1,1 24,-10 C24,6 14,12 12,24 H-12 C-14,12 -24,6 -24,-10 Z" fill="rgba(255,255,255,0.14)" stroke="#FDE68A" stroke-width="2.5"/>
+        <rect x="-12" y="28" width="24" height="6" rx="3" fill="#FBBF24"/>
+        <rect x="-8" y="37" width="16" height="5" rx="2.5" fill="#FDE68A"/>
+        <path d="M0,-52 V-44 M42,-28 L35,-23 M-42,-28 L-35,-23 M48,2 H40 M-48,2 H-40" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+</svg>

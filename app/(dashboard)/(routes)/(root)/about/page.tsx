@@ -1,5 +1,3 @@
-'use client'
-
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -10,42 +8,41 @@ import {
   Users,
   Video,
   FileCheck,
-  Send,
   ShieldCheck,
 } from 'lucide-react'
 
 const STATS = [
-  { num: '+٥٠', label: 'مادة دراسية', color: '#f5b82e' },
-  { num: '+٢٠٠', label: 'شرح فيديو', color: '#2dd4bf' },
-  { num: '+١٢', label: 'صف دراسي', color: '#f87171' },
-  { num: '٢٤/٧', label: 'دعم فني', color: '#f5b82e' },
+  { num: '+٢٤٠', label: 'مقرر دراسي', color: '#f5b82e' },
+  { num: '١٢', label: 'صف دراسي سعودي', color: '#2dd4bf' },
+  { num: '١٠٠٪', label: 'مجاني للجميع', color: '#f87171' },
+  { num: '٣', label: 'مراحل تعليمية', color: '#f5b82e' },
 ]
 
 const VALUES = [
   {
     id: 'mission',
     title: 'رسالتنا التعليمية',
-    sub: 'تيسير الوصول للمعرفة لكل طالب',
+    sub: 'تيسير الوصول للمعرفة لكل طالب في المملكة',
     description:
-      'نعمل في منصة الواجب على جمع وتنظيم الكتب الدراسية، المذكرات الشاملة، والشروحات المرئية لجميع المراحل الدراسية في مكان واحد مجاني وسهل الاستخدام.',
+      'نعمل في منصة الواجب على تنظيم مقررات المنهج السعودي، المذكرات الشاملة، والشروحات المرئية لجميع المراحل الدراسية في مكان واحد مجاني وسهل الاستخدام.',
     iconClass: 'amber',
     Icon: Target,
   },
   {
     id: 'quality',
-    title: 'محتوى منظم وموثوق',
-    sub: 'مراجعات ونماذج اختبارات محلولة',
+    title: 'محتوى متعدد الوسائط ومنظم',
+    sub: 'عارض PDF مخصص ومشغل فيديو متكامل',
     description:
-      'نحرص على تقديم ملخصات دقيقة ونماذج اختبارات مع الإجابات النموذجية لمساعدة الطلاب على الفهم العميق والاستعداد الكامل للاختبارات النهائية.',
+      'كل فصل دراسي يمكن أن يضم العديد من ملفات PDF والمذكرات وشروحات الفيديو داخل صفحة مستقلة تسهل المذاكرة وتدعم متابعة التقدم الدراسي.',
     iconClass: 'mint',
     Icon: FileCheck,
   },
   {
     id: 'community',
-    title: 'مجتمع طلابي متكامل',
-    sub: 'دعم مستمر وتحديثات دورية',
+    title: 'تمكين المعلمين والطلاب',
+    sub: 'دخول اختياري عبر Google لمتابعة التقدم وإثراء المحتوى',
     description:
-      'نواكب احتياجات الطلاب والمعلمين أولاً بأول عبر قنواتنا الرسمية لتوفير أحدث الملفات والتنبيهات الدراسية طوال العام.',
+      'يمكن للطلاب تصفح كل المواد بحرية أو تسجيل الدخول لحساب مؤشر تقدمهم في صفهم، كما يمكن للمعلمين إضافة الفصول والملفات لمادتهم وصفهم.',
     iconClass: 'coral',
     Icon: Users,
   },
@@ -54,26 +51,26 @@ const VALUES = [
 const FEATURES = [
   {
     num: '٠١',
-    title: 'مذكرات وملخصات',
-    tag: 'شاملة ومبسطة لكل المواد',
+    title: 'مذكرات وملفات PDF',
+    tag: 'عارض مخصص سريع وواضح',
     Icon: BookOpen,
   },
   {
     num: '٠٢',
     title: 'شروحات فيديو',
-    tag: 'دروس مرئية عالية الجودة',
+    tag: 'مشغل فيديو متكامل لكل فصل',
     Icon: Video,
   },
   {
     num: '٠٣',
-    title: 'نماذج اختبارات',
-    tag: 'مع نماذج الإجابة المعتمدة',
+    title: 'تتبع التقدم',
+    tag: 'مؤشر إنجاز حسب الصف الدراسي',
     Icon: ShieldCheck,
   },
   {
     num: '٠٤',
     title: 'تغطية شاملة',
-    tag: 'ابتدائي · إعدادي · ثانوي',
+    tag: 'ابتدائي · متوسط · ثانوي',
     Icon: Sparkles,
   },
 ]
@@ -81,7 +78,6 @@ const FEATURES = [
 export default function AboutPage() {
   return (
     <div className="mj-container mj-fade-in" style={{ paddingBottom: 80 }}>
-      {/* Hero Section (Matches TermPage Hero) */}
       <section
         className="mj-course-hero"
         style={{
@@ -105,7 +101,7 @@ export default function AboutPage() {
           </span>
           <h1 className="mj-ch-title">من نحن</h1>
           <p className="mj-ch-sub">
-            المنصة التعليمية الأولى للوصول إلى أفضل المذكرات والكتب الدراسية لجميع المراحل التعليمية بسهولة تامة
+            منصة الواجب التعليمية المجانية لمناهج التعليم في المملكة العربية السعودية
           </p>
         </div>
 
@@ -118,17 +114,10 @@ export default function AboutPage() {
         </Link>
       </section>
 
-      {/* Stats Row (Matches HomePage Stats Cards in Screenshot) */}
-      <div
-        className="mj-grade-grid"
-        style={{ marginTop: 32 }}
-      >
+      <div className="mj-grade-grid" style={{ marginTop: 32, gridTemplateColumns: 'repeat(4, 1fr)' }}>
         {STATS.map((stat, idx) => (
           <div key={idx} className="mj-grade-card" style={{ cursor: 'default' }}>
-            <div
-              className="mj-gc-num"
-              style={{ color: stat.color, fontSize: '1.75rem', fontWeight: 800 }}
-            >
+            <div className="mj-gc-num" style={{ color: stat.color, fontSize: '1.5rem', fontWeight: 800, width: 'auto', padding: '0 12px' }}>
               {stat.num}
             </div>
             <div className="mj-gc-name" style={{ marginTop: 6 }}>
@@ -138,7 +127,6 @@ export default function AboutPage() {
         ))}
       </div>
 
-      {/* Vision & Values Cards (Matches Stage Cards) */}
       <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {VALUES.map((item) => {
           const IconComponent = item.Icon
@@ -156,14 +144,7 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: '0 24px 22px',
-                  lineHeight: 1.8,
-                  opacity: 0.85,
-                  fontSize: '0.95rem',
-                }}
-              >
+              <div style={{ padding: '14px 4px 0', lineHeight: 1.8, color: 'var(--fg-2)', fontSize: '0.95rem' }}>
                 {item.description}
               </div>
             </div>
@@ -171,17 +152,16 @@ export default function AboutPage() {
         })}
       </div>
 
-      {/* What We Offer Grid (Matches Grade Cards) */}
       <div style={{ marginTop: 40 }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 16 }}>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 16, color: 'var(--fg-1)' }}>
           ماذا تقدم منصة الواجب؟
         </h2>
-        <div className="mj-grade-grid">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {FEATURES.map((feat) => {
             const FeatIcon = feat.Icon
             return (
               <div key={feat.num} className="mj-grade-card" style={{ cursor: 'default' }}>
-                <div className="mj-gc-num" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div className="mj-gc-num" style={{ display: 'flex', alignItems: 'center', gap: 6, width: 'auto', padding: '0 12px' }}>
                   <FeatIcon size={18} />
                   <span>{feat.num}</span>
                 </div>
@@ -193,7 +173,6 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* Bottom CTA Banner (Matches Telegram & Term Cards) */}
       <section
         className="mj-stage-card"
         style={{
@@ -211,41 +190,18 @@ export default function AboutPage() {
             ابدأ رحلتك الدراسية الآن
           </h3>
           <p className="mj-stage-meta" style={{ marginTop: 6 }}>
-            تصفح المقررات الدراسية للفصل الأول أو انضم إلى قناتنا على تليجرام لمتابعة كل جديد.
+            تصفح المقررات الدراسية مجاناً أو سجّل بحساب Google كطالب أو معلم.
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <Link
-            href="/first-term"
-            className="mj-btn"
-            style={{
-              background: '#f5b82e',
-              color: '#0f172a',
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
+          <Link href="/first-term" className="mj-btn mj-btn-primary">
             <span>تصفح المقررات</span>
             <ArrowLeft size={18} />
           </Link>
-
-          <a
-            href="https://t.me/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mj-btn mj-btn-outline"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            <Send size={16} />
-            <span>قناة التليجرام</span>
-          </a>
+          <Link href="/sign-up?role=teacher" className="mj-btn mj-btn-outline">
+            <span>التسجيل كمعلم</span>
+          </Link>
         </div>
       </section>
     </div>

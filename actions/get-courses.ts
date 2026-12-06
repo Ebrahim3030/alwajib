@@ -1,6 +1,5 @@
 import { Category, Course } from '@prisma/client'
 import { db } from '@/lib/db'
-import { getProgress } from './get-progress'
 
 export type CourseWithProgressAndCategory = Course & {
   category: Category | null
@@ -12,62 +11,67 @@ type GetCoursesArgs = {
   userId: string | null
   title?: string
   categoryId?: string
+  grade?: number
+  term?: number
 }
 
 export async function getCourses({
   userId,
   title,
   categoryId,
+  grade,
+  term,
 }: GetCoursesArgs): Promise<CourseWithProgressAndCategory[]> {
   try {
     const courses = await db.course.findMany({
-      where: { 
-        isPublished: true, 
-        title: { contains: title }, 
-        categoryId 
+      where: {
+        isPublished: true,
+        ...(title ? { title: { contains: title, mode: 'insensitive' } } : {}),
+        ...(categoryId ? { categoryId } : {}),
+        ...(grade ? { grade } : {}),
+        ...(term ? { term } : {}),
       },
       include: {
         category: true,
-        chapters: { 
-          where: { isPublished: true }, 
-          select: { id: true } 
-        },
-        purchases: { 
-          // 👈 1. الحماية من الانهيار للزوار
-          where: { userId: userId ?? "guest" } 
+        chapters: {
+          where: { isPublished: true },
+          select: { id: true },
         },
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: [{ grade: 'asc' }, { term: 'asc' }, { title: 'asc' }],
     })
 
-    // ملاحظة: الـ pdfUrl موجود في الـ chapters وليس هنا، لذلك سيعطيك undefined
-    // console.log("Check first course PDF:", courses[1]?.pdfUrl); 
+    if (!userId) {
+      return courses.map((course) => ({ ...course, progress: null }))
+    }
 
-    const coursesWithProgress: CourseWithProgressAndCategory[] = await Promise.all(
-      courses.map(async (course) => {
-        if (course.purchases.length === 0) {
-          return { ...course, progress: null }
-        }
+    const allChapterIds = courses.flatMap((c) => c.chapters.map((ch) => ch.id))
+    const completedRows =
+      allChapterIds.length > 0
+        ? await db.userProgress.findMany({
+            where: {
+              userId,
+              chapterId: { in: allChapterIds },
+              isCompleted: true,
+            },
+            select: { chapterId: true },
+          })
+        : []
 
-        // 👈 2. لا نرسل طلب حساب التقدم إلا لمن لديه حساب فعلي
-        let progressPercentage = null;
-        if (userId) {
-          progressPercentage = await getProgress(userId, course.id)
-        }
+    const completedSet = new Set(completedRows.map((r) => r.chapterId))
 
-        return {
-          ...course,
-          progress: progressPercentage,
-        }
-      }),
-    )
-
-    return coursesWithProgress
+    return courses.map((course) => {
+      if (course.chapters.length === 0) {
+        return { ...course, progress: 0 }
+      }
+      const done = course.chapters.filter((ch) => completedSet.has(ch.id)).length
+      return {
+        ...course,
+        progress: (done / course.chapters.length) * 100,
+      }
+    })
   } catch (error) {
-    // 👈 3. أضفت تسجيل الخطأ لمساعدتك في التتبع لاحقاً
-    console.log("[GET_COURSES_ERROR]", error) 
+    console.log('[GET_COURSES_ERROR]', error)
     return []
   }
 }
